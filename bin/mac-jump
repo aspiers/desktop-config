@@ -376,13 +376,31 @@ outlook() {
 # (2026-11-19): Calendar, Chat, Planner, Activity. Each is a toggle: hide Teams if
 # its focused window already shows that app, judged by the window title,
 # which starts with the app's name ("Chat | ..." is assumed).
+TEAMS=com.microsoft.teams2
+
+teams_windows() {
+    aerospace list-windows --all --format '%{app-bundle-id}' 2>/dev/null | grep -cx "$TEAMS"
+}
+
 teams_app() {
     if aerospace list-windows --focused --format '%{app-bundle-id} %{window-title}' 2>/dev/null |
         grep -q "^com\.microsoft\.teams2 $1"; then
-        hide com.microsoft.teams2
-    else
-        activate_and_press com.microsoft.teams2 "$2"
+        hide "$TEAMS"
+        return
     fi
+    if [ "$(teams_windows)" = 0 ]; then
+        # No Teams window anywhere, even if Teams is running: activating it
+        # would show nothing to press Cmd+N in. `open` launches it, or asks
+        # it to reopen its window as a Dock click does (Adam, 2026-11-25).
+        open -b "$TEAMS"
+        local tries=0
+        while [ "$(teams_windows)" = 0 ] && [ $tries -lt 60 ]; do
+            sleep 0.25
+            tries=$((tries + 1))
+        done
+        [ "$(teams_windows)" = 0 ] && die "teams: no window appeared"
+    fi
+    activate_and_press "$TEAMS" "$2"
 }
 
 teams() {
