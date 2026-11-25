@@ -267,8 +267,10 @@ which sets the primary output, and lays the desktop out again. A notification
 says "<output> stays off".
 
 The monitor stays off through suspend, resume and screen blanking. It comes
-back when you switch it on again, or when you unplug it and plug it back in.
-A resume that drops the link for under 90 seconds does not count as a replug.
+back when you switch it on again, or when you unplug it for at least 5 seconds
+and plug it back in. A shorter link drop, which some monitors make on their
+own, does not count as a replug, and nor does a resume that drops the link for
+under 90 seconds.
 The controller records switched-off monitors, by EDID, in
 `~/.local/state/monitor-controller/active/suppressed-outputs.json`.
 

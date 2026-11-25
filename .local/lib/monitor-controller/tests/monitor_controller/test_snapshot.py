@@ -1026,6 +1026,9 @@ def test_switching_the_display_back_on_ends_suppression(tmp_path: Path) -> None:
     ("suspended", "away_seconds", "released"),
     [
         (False, 5.0, True),  # a quick replug while awake
+        # The Samsung dropped its link for 2.7 s, awake, just after a Mac
+        # sharing it woke on 2026-11-25, and was relit (dc-mlal).
+        (False, 2.7, False),
         (True, 5.0, False),  # a resume briefly dropping the link
         (True, REPLUG_GRACE_SECONDS, True),  # undocked across a suspend
     ],

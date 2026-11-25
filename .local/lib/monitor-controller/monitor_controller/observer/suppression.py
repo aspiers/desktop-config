@@ -46,6 +46,9 @@ SCHEMA_VERSION = 1
 # matches the shell watcher's POST_RESUME_STABILITY_SECONDS.  A disconnection
 # shorter than this which spans a suspend is a resume, not a replug.
 REPLUG_GRACE_SECONDS = 90.0
+# The Samsung drops its link for 1-3 s on its own, once just after a Mac
+# sharing it woke (dc-mlal, dc-ahq5); a return this soon is not a replug.
+MIN_REPLUG_SECONDS = 5.0
 SUSPEND_STATS = Path("/sys/power/suspend_stats/success")
 
 
@@ -186,7 +189,7 @@ class OutputSuppression:
             if self._was_replug(entry, now):
                 self._release(key, "replugged")
             else:
-                # A resume dropped the link; the switch-off stands.
+                # A blip or a resume dropped the link; the switch-off stands.
                 self._entries[key] = SuppressedOutput(entry.output)
         elif entry.disconnected_at_s is None:
             self._entries[key] = replace(
@@ -199,8 +202,11 @@ class OutputSuppression:
 
     def _was_replug(self, entry: SuppressedOutput, now: float) -> bool:
         assert entry.disconnected_at_s is not None  # noqa: S101 - caller checked
-        if now - entry.disconnected_at_s >= REPLUG_GRACE_SECONDS:
+        away = now - entry.disconnected_at_s
+        if away >= REPLUG_GRACE_SECONDS:
             return True
+        if away < MIN_REPLUG_SECONDS:
+            return False
         before = entry.suspends_at_disconnect
         after = self._suspend_count()
         # Unknown suspend history falls back to the grace period alone.
@@ -212,7 +218,7 @@ class OutputSuppression:
         self._notify(
             f"{output} stays off",
             "Rearranging the desktop for the remaining displays. Switch it back "
-            "on, or unplug and replug it, to use it again.",
+            "on, or unplug it for a few seconds and replug it, to use it again.",
         )
 
     def _release(self, key: str, reason: str) -> None:
