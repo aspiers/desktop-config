@@ -96,7 +96,7 @@ run = 'move-node-to-workspace 3'
 if.app-name-regex-substring = '^LM Studio$'
 run = 'move-node-to-workspace 3'
 
-# Workspace 4: communication. Teams and Outlook are Mac-only additions.
+# Workspace 4: communication.
 [[on-window-detected]]
 if.app-id = 'com.tinyspeck.slackmacgap'
 run = 'move-node-to-workspace 4'
@@ -115,14 +115,6 @@ run = 'move-node-to-workspace 4'
 
 [[on-window-detected]]
 if.app-name-regex-substring = '^Zulip$'
-run = 'move-node-to-workspace 4'
-
-[[on-window-detected]]
-if.app-id = 'com.microsoft.teams2'
-run = 'move-node-to-workspace 4'
-
-[[on-window-detected]]
-if.app-id = 'com.microsoft.Outlook'
 run = 'move-node-to-workspace 4'
 
 # Workspace 6: monitoring and keyboard tools.
