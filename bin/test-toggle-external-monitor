@@ -1,0 +1,75 @@
+#!/bin/bash
+# Exercise toggle-external-monitor against a fake xrandr and notify-send.
+
+set -u
+
+toggle=$(cd "$(dirname "$0")" && pwd)/toggle-external-monitor
+fakes=$(mktemp -d)
+trap 'rm -rf "$fakes"' EXIT
+failures=0
+
+cat >"$fakes/xrandr" <<'EOF'
+#!/bin/sh
+if [ "$1" = --query ]; then
+    cat "$FAKE_QUERY"
+else
+    echo "$@" >>"$FAKE_LOG"
+fi
+EOF
+printf '#!/bin/sh\n' >"$fakes/notify-send"
+chmod +x "$fakes/xrandr" "$fakes/notify-send"
+
+# Usage: check NAME EXPECTED_STATUS EXPECTED_XRANDR_ARGS <<< QUERY
+check () {
+    local name=$1 want_status=$2 want_args=$3 status args
+    cat >"$fakes/query"
+    : >"$fakes/log"
+    PATH=$fakes:$PATH FAKE_QUERY=$fakes/query FAKE_LOG=$fakes/log \
+        "$toggle" 2>/dev/null
+    status=$?
+    args=$(cat "$fakes/log")
+    if [ "$status" = "$want_status" ] && [ "$args" = "$want_args" ]; then
+        printf 'ok - %s\n' "$name"
+    else
+        printf 'not ok - %s: status %s, xrandr %q\n' "$name" "$status" "$args"
+        failures=$((failures + 1))
+    fi
+}
+
+check "switches off a lit external" 0 "--output DisplayPort-1 --off" <<'EOF'
+Screen 0: minimum 320 x 200, current 6720 x 1920, maximum 16384 x 16384
+eDP connected primary 2880x1920+0+0 (normal left inverted right x axis y axis) 285mm x 190mm
+DisplayPort-0 disconnected (normal left inverted right x axis y axis)
+DisplayPort-1 connected 3840x2160+2880+0 (normal left inverted right x axis y axis) 600mm x 340mm
+   3840x2160     60.00*+
+EOF
+
+check "switches a dark external back on" 0 "--output DP-2 --auto" <<'EOF'
+eDP-1 connected primary 2880x1920+0+0 (normal left inverted right x axis y axis) 285mm x 190mm
+DP-2 connected (normal left inverted right x axis y axis)
+   3840x2160     60.00 +
+EOF
+
+check "switches off only the lit one of two externals" 0 "--output HDMI-1 --off" <<'EOF'
+eDP-1 connected 2880x1920+0+0 (normal left inverted right x axis y axis) 285mm x 190mm
+DP-2 connected (normal left inverted right x axis y axis)
+HDMI-1 connected primary 1920x1080+2880+0 (normal left inverted right x axis y axis) 500mm x 300mm
+EOF
+
+check "switches on every dark external" 0 "--output DP-2 --auto --output HDMI-1 --auto" <<'EOF'
+eDP-1 connected primary 2880x1920+0+0 (normal left inverted right x axis y axis) 285mm x 190mm
+DP-2 connected (normal left inverted right x axis y axis)
+HDMI-1 connected (normal left inverted right x axis y axis)
+EOF
+
+check "refuses to switch off the only lit screen" 1 "" <<'EOF'
+eDP connected (normal left inverted right x axis y axis) 285mm x 190mm
+DisplayPort-1 connected primary 3840x2160+0+0 (normal left inverted right x axis y axis) 600mm x 340mm
+EOF
+
+check "fails with no external connected" 1 "" <<'EOF'
+eDP connected primary 2880x1920+0+0 (normal left inverted right x axis y axis) 285mm x 190mm
+DisplayPort-1 disconnected (normal left inverted right x axis y axis)
+EOF
+
+exit $((failures > 0))

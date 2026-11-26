@@ -337,6 +337,8 @@ Shift Mod4 u :Exec fluxbox-focus-or-launch --toggle -c Blueman-manager blueman-m
 
 Control Mod1 Mod4 b :Exec blank-all-screens
 Control Mod1 Mod4 d :Exec xfce4-display-settings
+# Toggle the external monitor off and on
+Shift Control Mod1 Mod4 d :Exec toggle-external-monitor
 #Control Mod1 Mod4 l :Exec xset dpms force standby
 Control Mod1 Mod4 l :Exec xscreensaver-command -activate
 # This calls xscreensaver-command -lock if xscreensaver is XFCE4's chosen locker

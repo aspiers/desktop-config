@@ -1,0 +1,49 @@
+#!/bin/sh
+# Switch every connected external monitor off, or back on if all are off.
+#
+# Plain xrandr is enough: the monitor controller treats a connected monitor
+# that is switched off as unplugged and keeps it off, and once it is lit
+# again it reapplies the saved autorandr profile.  See "Switch a monitor off
+# but leave it plugged in" in docs/monitor-system.md.
+set -eu
+
+say () {
+    printf '%s\n' "$1" >&2
+    notify-send -a toggle-external-monitor "$1" 2>/dev/null || true
+}
+
+# One line per connected output: name, lit (1/0), internal (1/0).
+outputs=$(xrandr --query | awk '
+    $2 == "connected" {
+        geometry = ($3 == "primary") ? $4 : $3
+        print $1, (geometry ~ /^[0-9]+x[0-9]+\+/), ($1 ~ /^(eDP|LVDS|DSI)/)
+    }')
+
+pick () {
+    printf '%s\n' "$outputs" | awk -v lit="$1" -v internal="$2" \
+        'NF == 3 && $2 == lit && $3 == internal { print $1 }'
+}
+
+lit_external=$(pick 1 0)
+dark_external=$(pick 0 0)
+
+if [ -n "$lit_external" ]; then
+    if [ -z "$(pick 1 1)" ]; then
+        say "Not switching off $lit_external: no other screen is on"
+        exit 1
+    fi
+    action=--off
+    targets=$lit_external
+elif [ -n "$dark_external" ]; then
+    action=--auto
+    targets=$dark_external
+else
+    say "No external monitor connected"
+    exit 1
+fi
+
+set --
+for output in $targets; do
+    set -- "$@" --output "$output" "$action"
+done
+xrandr "$@"

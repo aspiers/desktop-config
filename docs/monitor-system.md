@@ -261,7 +261,8 @@ known-limitations section of that document.
 ### Switch a monitor off but leave it plugged in
 
 Switch it off in `xfce4-display-settings` or with `xrandr --output <name>
---off`. The Python controller notices within a few seconds and treats that
+--off`, or press Shift+Ctrl+Alt+Super+d, which runs `toggle-external-monitor`
+to switch every external monitor off, or back on if all are off. The Python controller notices within a few seconds and treats that
 monitor as unplugged. It applies the saved profile for the screens still on,
 which sets the primary output, and lays the desktop out again. A notification
 says "<output> stays off".
