@@ -78,7 +78,7 @@ check "rule for another browser" "open -a Safari https://www.apple.com/" \
     "$("$router" https://www.apple.com/)"
 check "rule for a browser not installed" '' "$("$router" https://www.mozilla.org/ 2>/dev/null)"
 check "browser not installed is logged" yes \
-    "$(grep -q "installed browser 'firefox'" "$tmp/log" && echo yes)"
+    "$(grep -q "no profile 'firefox'.*not installed" "$tmp/log" && echo yes)"
 
 # osascript prints the next canned answer, or fails for "CANCEL" as
 # display dialog does when cancelled.
@@ -135,6 +135,48 @@ check "app: open as" "open Profile 2 https://example.net/" \
     "$("$router" --open-as Personal https://example.net/)"
 "$router" --add-rule example.net Personal
 check "app: add rule" personal "$(match https://example.net/)"
+
+# Profiles naming other browsers with app:.
+cat >"$tmp/apps.yaml" <<'EOF'
+profiles:
+  - id: work
+    label: Work
+    dir: Default
+  - id: brave-work
+    label: Brave (work)
+    app: Brave Browser
+    dir: Profile 1
+  - id: fox
+    label: Firefox (work)
+    app: Firefox
+  - id: arc
+    label: Arc
+    app_mac: Arc
+    app: Arc.exe
+  - id: s
+    label: Plain Safari
+    app: Safari
+rules:
+  - match: brave.example
+    profile: brave-work
+EOF
+mkdir -p "$tmp/apps/Arc.app"
+apps() { LINK_ROUTER_RULES=$tmp/apps.yaml "$router" "$@"; }
+check "app: profiles with app, not installed left out, no duplicates" "Work
+Brave (work)
+Arc
+Plain Safari" "$(apps --labels)"
+check "profile in another browser" "open -a Brave Browser Profile 1 https://brave.example/" \
+    "$(apps https://brave.example/)"
+check "app_mac overrides app" "open -a Arc https://x.example/" \
+    "$(apps --open-as Arc https://x.example/)"
+check "app without dir" "open -a Safari https://x.example/" \
+    "$(apps --open-as 'Plain Safari' https://x.example/)"
+check "detected browser covered by id" "Work
+Safari" "$(printf 'profiles:\n  - {id: work, label: Work, dir: Default}\n  - {id: brave, label: Work Brave, app: Nope}\n' >"$tmp/id.yaml"
+    LINK_ROUTER_RULES=$tmp/id.yaml "$router" --labels)"
+printf 'other_browsers: false\nprofiles:\n  - {id: work, label: Work, dir: Default}\n' >"$tmp/off.yaml"
+check "other_browsers: false" Work "$(LINK_ROUTER_RULES=$tmp/off.yaml "$router" --labels)"
 
 if [ $failures -gt 0 ]; then
     echo "$failures failed"

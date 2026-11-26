@@ -13,12 +13,20 @@
 #   dir    Chrome's folder for the profile, e.g. "Default" or "Profile 1":
 #          the last part of "Profile Path" on chrome://version.  It can
 #          differ between machines; set dir_mac / dir_windows to override
-#          it on one OS.
+#          it on one OS.  Leave it out to open links in a browser
+#          without choosing a profile.
+#   app    the browser, by app name, e.g. "Brave Browser" or "Safari";
+#          default Google Chrome.  Brave, Edge and other Chromium
+#          browsers take dir like Chrome.  A profile whose app is not
+#          installed is not offered.  app_mac overrides it on macOS.
 #
-# On macOS the picker also offers Safari, Firefox and Brave after the
-# profiles, when installed, and a rule's profile can be safari, firefox
-# or brave to send links there.  The Windows version does not know
-# these, so a rule naming one fails there.
+# other_browsers: on macOS the picker also offers Safari, Firefox and
+# Brave after the profiles, when installed, unless a profile already
+# has that id (safari, firefox, brave) or app.  Rules can name those
+# ids too.  Set this to false to offer only the profiles.
+#
+# app, and the ids of other browsers, are macOS only so far: the
+# Windows version opens every profile in Chrome.
 #
 # rules: the first match wins.  A match is tested against the link's
 # host, lower-cased:
@@ -33,6 +41,10 @@ profiles:
   - id: personal
     label: Personal
     dir: Profile 1
+  - id: brave
+    label: Brave
+    app: Brave Browser
+    dir: Default
 
 rules:
   - match: example.com

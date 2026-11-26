@@ -3,8 +3,9 @@
 # Open links in the right Chrome profile on macOS, by the rules in
 # ~/.config/link-router/rules.yaml.  A link matching no rule brings up
 # a picker: open it once in a chosen profile, or add a rule for it.
-# Safari, Firefox and Brave, when installed, are offered after the
-# profiles, and rules can send links to them too.
+# A profile can name another browser with app:, and Safari, Firefox
+# and Brave, when installed, are offered after the profiles anyway
+# unless the rules file says other_browsers: false.
 #
 # The default browser is LinkRouter.app, a small handler built by
 # .local/lib/link-router/install-macos, which runs this script with
@@ -39,9 +40,9 @@ LOG=${LINK_ROUTER_LOG:-$HOME/Library/Logs/link-router.log}
 ADD_RULE='Add a rule…'
 APP_DIRS=${LINK_ROUTER_APP_DIRS:-/Applications:$HOME/Applications}
 
-# Other browsers to offer after the Chrome profiles, when installed:
-# id (for rules), label (for the picker) and app name, tab-separated.
-# A profile in the rules file with the same id or label wins.
+# Other browsers to offer after the profiles, when installed: id (for
+# rules), label (for the picker) and app name, tab-separated.  One is
+# left out when a profile in the rules file has its id or app.
 BROWSERS='safari	Safari	Safari
 firefox	Firefox	Firefox
 brave	Brave	Brave Browser'
@@ -111,11 +112,6 @@ route() {
     return 1
 }
 
-# Chrome's folder for the profile with id $1; dir_mac overrides dir.
-profile_dir() {
-    LR_ID=$1 yq -r '.profiles[] | select(.id == strenv(LR_ID)) | (.dir_mac // .dir)' "$RULES"
-}
-
 app_installed() {
     local dir IFS=:
     for dir in $APP_DIRS; do
@@ -124,33 +120,41 @@ app_installed() {
     return 1
 }
 
-# The installed browsers from $BROWSERS, as id<TAB>label<TAB>app,
-# leaving out the one that opens the Chrome profiles.
-other_browsers() {
-    local id label app
+# Every choice the picker offers, one per line as
+# id<TAB>app<TAB>dir<TAB>label: the profiles in the rules file whose
+# app is installed, then the installed browsers from $BROWSERS that no
+# profile already covers.  dir is "-" for a browser opened without a
+# profile, as read would merge two tabs around an empty field.
+# app_mac overrides app, and dir_mac dir; app defaults to $CHROME.
+choices() {
+    local id app dir label seen=$'\n'
+    while IFS=$'\t' read -r id app dir label; do
+        [ -n "$id" ] || continue
+        [ "$app" = - ] && app=$CHROME
+        # Even when not installed, so a rule for the id never quietly
+        # goes to a detected browser instead.
+        seen=$seen$id$'\n'$app$'\n'
+        # $CHROME is not looked for, as it may live anywhere.
+        [ "$app" = "$CHROME" ] || app_installed "$app" || continue
+        printf '%s\t%s\t%s\t%s\n' "$id" "$app" "$dir" "$label"
+    done < <(yq -r '.profiles // [] | .[] |
+            [.id, (.app_mac // .app // "-"), (.dir_mac // .dir // "-"), .label] | @tsv' "$RULES")
+    [ "$(yq -r '.other_browsers == false' "$RULES")" = true ] && return 0
     while IFS=$'\t' read -r id label app; do
-        [ "$app" != "$CHROME" ] && app_installed "$app" &&
-            printf '%s\t%s\t%s\n' "$id" "$label" "$app"
+        case $seen in
+            *$'\n'"$id"$'\n'* | *$'\n'"$app"$'\n'*) continue ;;
+        esac
+        app_installed "$app" && printf '%s\t%s\t-\t%s\n' "$id" "$app" "$label"
     done <<<"$BROWSERS"
+    return 0
 }
 
-# The app of the installed browser with id $1, if any.
-browser_app() {
-    other_browsers | awk -F'\t' -v id="$1" '$1 == id { print $3; exit }'
-}
-
-# What the picker offers: the profiles' labels, then other browsers'.
 labels() {
-    yq -r '.profiles[].label' "$RULES"
-    other_browsers | cut -f2
+    choices | cut -f4
 }
 
 profile_id_for_label() {
-    local id
-    id=$(LR_LABEL=$1 yq -r '.profiles[] | select(.label == strenv(LR_LABEL)) | .id' "$RULES" | head -1)
-    [ -n "$id" ] ||
-        id=$(other_browsers | awk -F'\t' -v label="$1" '$2 == label { print $1; exit }')
-    echo "$id"
+    choices | awk -F'\t' -v label="$1" '$4 == label { print $1; exit }'
 }
 
 # Ask which profile's label to use, offering $ADD_RULE too when $2 is
@@ -223,24 +227,24 @@ pick_profile() {
 }
 
 open_in() {
-    local profile=$1 url=$2 dir app
-    dir=$(profile_dir "$profile")
-    if [ -n "$dir" ]; then
-        if [ -n "${LINK_ROUTER_DRY_RUN:-}" ]; then
-            printf 'open %s %s\n' "$dir" "$url"
-        else
-            open -na "$CHROME" --args --profile-directory="$dir" "$url"
-        fi
-        return
-    fi
-    app=$(browser_app "$profile")
-    [ -n "$app" ] ||
-        die "no profile or installed browser '$profile' in $RULES (for $url)"
+    local profile=$1 url=$2 app dir
+    IFS=$'\t' read -r app dir < <(choices |
+        awk -F'\t' -v OFS='\t' -v id="$profile" '$1 == id { print $2, $3; exit }')
+    [ -n "${app:-}" ] ||
+        die "no profile '$profile' in $RULES, or its app is not installed (for $url)"
     if [ -n "${LINK_ROUTER_DRY_RUN:-}" ]; then
-        printf 'open -a %s %s\n' "$app" "$url"
-    else
-        # Not -n as for Chrome: a second Safari or Firefox is unwanted.
+        # e.g. "open Default URL" for a Chrome profile,
+        # "open -a Safari URL" for another browser.
+        local cmd=open
+        [ "$app" = "$CHROME" ] || cmd="$cmd -a $app"
+        [ "$dir" = - ] || cmd="$cmd $dir"
+        printf '%s %s\n' "$cmd" "$url"
+    elif [ "$dir" = - ]; then
+        # Not -n: a second Safari or Firefox is unwanted.
         open -a "$app" "$url"
+    else
+        # -n so a running Chrome takes --profile-directory.
+        open -na "$app" --args --profile-directory="$dir" "$url"
     fi
 }
 
