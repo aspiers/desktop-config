@@ -42,6 +42,10 @@ profiles:
 rules:
   - match: example.com
     profile: work
+  - match: apple.com
+    profile: safari
+  - match: mozilla.org
+    profile: firefox
   - match: "*.YouTube.com"
     profile: personal
   - match: docs.google.com/a/example.com/*
@@ -53,6 +57,9 @@ ln -s ../repo/rules.yaml "$tmp/home/rules.yaml"
 export LINK_ROUTER_RULES=$tmp/home/rules.yaml
 export LINK_ROUTER_LOG=$tmp/log
 export LINK_ROUTER_DRY_RUN=1
+# Other browsers come from here, not from what this machine has.
+mkdir -p "$tmp/apps/Safari.app" "$tmp/apps/Brave Browser.app"
+export LINK_ROUTER_APP_DIRS=$tmp/nowhere:$tmp/apps
 
 match() { "$router" --match "$1"; }
 check "bare domain"             work     "$(match https://example.com/)"
@@ -67,6 +74,11 @@ check "matched link opens"  "open Default https://example.com/a" \
     "$("$router" https://example.com/a)"
 check "dir_mac overrides dir" "open Profile 2 https://www.youtube.com/" \
     "$("$router" https://www.youtube.com/)"
+check "rule for another browser" "open -a Safari https://www.apple.com/" \
+    "$("$router" https://www.apple.com/)"
+check "rule for a browser not installed" '' "$("$router" https://www.mozilla.org/ 2>/dev/null)"
+check "browser not installed is logged" yes \
+    "$(grep -q "installed browser 'firefox'" "$tmp/log" && echo yes)"
 
 # osascript prints the next canned answer, or fails for "CANCEL" as
 # display dialog does when cancelled.
@@ -84,6 +96,10 @@ export PATH=$tmp/bin:$PATH ANSWERS=$tmp/answers
 printf 'Personal\n' >"$ANSWERS"
 check "pick once" "open Profile 2 https://example.org/" "$("$router" https://example.org/)"
 check "pick once adds no rule" '' "$(match https://example.org/)"
+
+printf 'Brave\n' >"$ANSWERS"
+check "pick another browser once" "open -a Brave Browser https://example.org/" \
+    "$("$router" https://example.org/)"
 
 printf '\n' >"$ANSWERS"
 check "cancel the picker" '' "$("$router" https://example.org/)"
@@ -105,7 +121,16 @@ check "app: matched link opens" "open Default https://example.com/" \
 check "app: no rule asks" "ask
 example.net" "$("$router" --route https://www.example.net/x)"
 check "app: labels" "Work
-Personal" "$("$router" --labels)"
+Personal
+Safari
+Brave" "$("$router" --labels)"
+check "app: no Brave twice when Brave opens the profiles" "Work
+Personal
+Safari" "$(LINK_ROUTER_CHROME='Brave Browser' "$router" --labels)"
+check "app: open as another browser" "open -a Safari https://example.net/" \
+    "$("$router" --open-as Safari https://example.net/)"
+"$router" --add-rule safari.example Safari
+check "app: add rule for another browser" safari "$(match https://safari.example/)"
 check "app: open as" "open Profile 2 https://example.net/" \
     "$("$router" --open-as Personal https://example.net/)"
 "$router" --add-rule example.net Personal

@@ -43,6 +43,12 @@ repository and travels to the other machines from there.
   whenever a window closes, so a second dialog lost the keyboard.  The
   script still does the matching, opening and rule-writing, so only
   changes to the picker need a rebuild.
+- After the profiles, the picker offers Safari, Firefox and Brave,
+  each only when its app is in `/Applications` or `~/Applications`,
+  and never the browser set in `LINK_ROUTER_CHROME`.  Rules send links
+  to them with `profile: safari`, `firefox` or `brave`; a profile in
+  the rules file with the same id or label wins.  The Windows version
+  does not know these ids yet.
 - The app stays open, hidden, and a LaunchAgent
   (`~/Library/LaunchAgents/org.adamspiers.LinkRouter.plist`) starts it
   at login.  Launching it for each link took about 1s warm, and several
