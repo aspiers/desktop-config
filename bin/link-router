@@ -78,6 +78,30 @@ url_path() {
     echo "${path:-/}"
 }
 
+# The link inside a Microsoft Safe Links wrapper, which Teams and
+# Outlook put around every link, or $1 itself if not wrapped.  Rules
+# match the inner link, though the wrapped one is still what opens, so
+# the scan still happens.  Keep in step with Get-InnerUrl in
+# windows/link-router.ps1 (once it has one).
+inner_url() {
+    local url=$1 param value i
+    for i in 1 2 3; do  # wrappers can nest
+        case $(url_host "$url") in
+            *.safelinks.protection.outlook.com | statics.teams.cdn.office.net | \
+                teams.public.onecdn.static.microsoft) param=url ;;
+            *.safelink.emails.azure.net) param=destination ;;
+            *) break ;;
+        esac
+        value=$(printf '%s\n' "$url" |
+            sed -nE "s#^[^?]*\\?(.*&)?$param=([^&\#]*).*#\\2#p")
+        [ -n "$value" ] || break
+        # Percent-decode.  printf %b would also act on backslashes.
+        value=${value//\\/%5C}
+        url=$(printf '%b' "${value//%/\\x}")
+    done
+    printf '%s\n' "$url"
+}
+
 # Whether rule pattern $1 (lower-cased) matches host $2 and path $3.
 # Keep in step with Test-Match in windows/link-router.ps1.
 matches() {
@@ -98,9 +122,10 @@ matches() {
 
 # Print the profile id of the first rule matching URL $1, if any.
 route() {
-    local host path pattern profile
-    host=$(url_host "$1")
-    path=$(url_path "$1")
+    local url host path pattern profile
+    url=$(inner_url "$1")
+    host=$(url_host "$url")
+    path=$(url_path "$url")
     while IFS=$'\t' read -r pattern profile; do
         [ -n "$pattern" ] || continue
         if matches "$pattern" "$host" "$path"; then
@@ -211,7 +236,7 @@ add_rule() {
 # matches.  Prints nothing when the user cancels.
 pick_profile() {
     local url=$1 host label pattern
-    host=$(url_host "$url")
+    host=$(url_host "$(inner_url "$url")")
     label=$(choose_label "No rule matches ${host:-this link}. Open it in:" yes)
     case $label in
         '') return 0 ;;
@@ -265,7 +290,7 @@ main() {
             if profile=$(route "$2"); then
                 open_in "$profile" "$2"
             else
-                host=$(url_host "$2")
+                host=$(url_host "$(inner_url "$2")")
                 printf 'ask\n%s\n' "${host#www.}"
             fi
             return ;;

@@ -61,6 +61,21 @@ export LINK_ROUTER_DRY_RUN=1
 mkdir -p "$tmp/apps/Safari.app" "$tmp/apps/Brave Browser.app"
 export LINK_ROUTER_APP_DIRS=$tmp/nowhere:$tmp/apps
 
+# Before any check, so none can show a real dialog: osascript prints
+# the next canned answer, or fails for "CANCEL" as display dialog does
+# when cancelled.
+mkdir "$tmp/bin"
+cat >"$tmp/bin/osascript" <<'EOF'
+#!/bin/bash
+answer=$(head -1 "$ANSWERS")
+sed -i.bak 1d "$ANSWERS"
+[ "$answer" = CANCEL ] && exit 1
+echo "$answer"
+EOF
+chmod +x "$tmp/bin/osascript"
+export PATH=$tmp/bin:$PATH ANSWERS=$tmp/answers
+: >"$ANSWERS"   # no answer: as if the picker were cancelled
+
 match() { "$router" --match "$1"; }
 check "bare domain"             work     "$(match https://example.com/)"
 check "bare domain, subdomain"  work     "$(match https://app.example.com/x?y=1)"
@@ -69,6 +84,19 @@ check "case, port, user info"   personal "$(match 'https://me@WWW.youtube.com:44
 check "glob with path"          work     "$(match https://docs.google.com/a/example.com/document/d/1)"
 check "first match wins"        personal "$(match https://docs.google.com/document/d/1)"
 check "no rule"                 ''       "$(match https://example.org/)"
+
+# Safe Links wrappers, as Teams and Outlook put around links: rules see
+# the link inside, though the wrapped one is what opens.
+check "Teams Safe Links"        personal "$(match 'https://teams.public.onecdn.static.microsoft/evergreen-assets/safelinks/2/atp-safelinks.html?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D1&locale=en-gb&dest=https%3A%2F%2Fexample.com%2F')"
+check "Outlook Safe Links"      work     "$(match 'https://eur05.safelinks.protection.outlook.com/?url=https%3A%2F%2Fapp.example.com%2Fa%3Fb%3Dc&data=05%7C02')"
+check "Azure email safelink"    personal "$(match 'https://eur.safelink.emails.azure.net/redirect/?destination=https%3A%2F%2Fm.youtube.com%2F&p=x')"
+check "nested wrappers"         work     "$(match 'https://statics.teams.cdn.office.net/evergreen-assets/safelinks/1/atp-safelinks.html?url=https%3A%2F%2Feur05.safelinks.protection.outlook.com%2F%3Furl%3Dhttps%253A%252F%252Fexample.com%252F')"
+check "wrapper without a link"  ''       "$(match 'https://eur05.safelinks.protection.outlook.com/?data=1')"
+check "a url= elsewhere is not unwrapped" '' \
+    "$(match 'https://example.org/?url=https%3A%2F%2Fexample.com%2F')"
+check "wrapped link opens as is" \
+    "open Profile 2 https://teams.public.onecdn.static.microsoft/x?url=https%3A%2F%2Fwww.youtube.com%2F" \
+    "$("$router" 'https://teams.public.onecdn.static.microsoft/x?url=https%3A%2F%2Fwww.youtube.com%2F')"
 
 check "matched link opens"  "open Default https://example.com/a" \
     "$("$router" https://example.com/a)"
@@ -80,18 +108,6 @@ check "rule for a browser not installed" '' "$("$router" https://www.mozilla.org
 check "browser not installed is logged" yes \
     "$(grep -q "no profile 'firefox'.*not installed" "$tmp/log" && echo yes)"
 
-# osascript prints the next canned answer, or fails for "CANCEL" as
-# display dialog does when cancelled.
-mkdir "$tmp/bin"
-cat >"$tmp/bin/osascript" <<'EOF'
-#!/bin/bash
-answer=$(head -1 "$ANSWERS")
-sed -i.bak 1d "$ANSWERS"
-[ "$answer" = CANCEL ] && exit 1
-echo "$answer"
-EOF
-chmod +x "$tmp/bin/osascript"
-export PATH=$tmp/bin:$PATH ANSWERS=$tmp/answers
 
 printf 'Personal\n' >"$ANSWERS"
 check "pick once" "open Profile 2 https://example.org/" "$("$router" https://example.org/)"
@@ -120,6 +136,8 @@ check "app: matched link opens" "open Default https://example.com/" \
     "$("$router" --route https://example.com/)"
 check "app: no rule asks" "ask
 example.net" "$("$router" --route https://www.example.net/x)"
+check "app: suggests the wrapped link's host" "ask
+example.net" "$("$router" --route 'https://eur05.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.example.net%2F')"
 check "app: labels" "Work
 Personal
 Safari
