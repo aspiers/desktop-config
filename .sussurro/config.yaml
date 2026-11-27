@@ -22,11 +22,11 @@ audio:
 
 models:
   asr:
-    path: "/home/adam/.sussurro/models/ggml-small.bin"
+    path: "~/.sussurro/models/ggml-small.bin"
     type: "whisper"
     threads: 16
   llm:
-    path: "/home/adam/.sussurro/models/qwen3-sussurro-q4_k_m.gguf"
+    path: "~/.sussurro/models/qwen3-sussurro-q4_k_m.gguf"
     context_size: 4096
     gpu_layers: 99
     threads: 4
