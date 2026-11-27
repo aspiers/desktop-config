@@ -2,10 +2,16 @@
 
 # Ugly workaround for https://gitlab.xfce.org/apps/xfce4-terminal/-/issues/375
 
-if ! orig_bat=$(which -a bat | head -2 | tail -1); then
-    echo >&2 "$0: Error while attempting to locate bat(1); aborting."
-    exit 1
-fi
+# Skip this wrapper wherever it appears in $PATH; picking the second match
+# exec'd the wrapper itself forever when bat(1) wasn't installed.
+self=$(realpath "$0")
+orig_bat=
+while read -r candidate; do
+    if [ "$(realpath "$candidate")" != "$self" ]; then
+        orig_bat=$candidate
+        break
+    fi
+done < <(which -a bat)
 
 if [ -z "$orig_bat" ]; then
     echo >&2 "$0: Failed to locate bat(1); aborting."
@@ -17,7 +23,8 @@ if [[ "$TERM" = *kitty* ]]; then
 fi
 
 # FIXME: this doesn't work over ssh
-case "$(<$ZDOTDIR/.config/theme)" in
+# set-colour-theme writes this; machines that never ran it default to dark.
+case "$(cat "$HOME/.config/theme" 2>/dev/null)" in
     *light*)
         light_or_dark=light
         ;;
