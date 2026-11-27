@@ -681,6 +681,25 @@ def advantage_360_characters_rule() -> Json:
     )
 
 
+def built_in_grave_rule() -> Json:
+    """The MacBook's key left of Return (labelled \\ |) types ` and ~ (Adam,
+    2026-11-27). Not in ALPHA_SHIFT: Thumb+` stays on the t key. Apple ISO
+    keyboards may report it as backslash or non_us_pound, so match both.
+    Physical g also types backslash, but rule outputs are not re-matched."""
+    return rule(
+        "MacBook keyboard: the \\ key left of Return types ` and ~",
+        [
+            {
+                "type": "basic",
+                "from": {"key_code": code, "modifiers": {"optional": ["any"]}},
+                "to": [{"key_code": "grave_accent_and_tilde"}],
+                "conditions": [BUILT_IN],
+            }
+            for code in ("backslash", "non_us_pound")
+        ],
+    )
+
+
 def chord(typed: tuple[str, str], to: list[Json], conditions: list[Json], options: Json | None = None) -> list[Json]:
     """Manipulators for two keys pressed together, on each keyboard: the
     built-in keyboard types some letters from other keys (spec 2.1)."""
@@ -876,6 +895,7 @@ def configuration() -> Json:
         modifier_rules(),
         advantage_360_characters_rule(),
         characters_rule(),
+        built_in_grave_rule(),
         alpha_shift_rule(),
     ]
     return {

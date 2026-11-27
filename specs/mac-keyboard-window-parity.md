@@ -165,7 +165,9 @@ The base layout is US, with UK changes:
 - `Shift+3` types `£`; `Ctrl+Shift+3` types `€` (Framework). Keyboards
   without a spare key get `£` / `€` on another key (Kinesis: the `-` key or
   top-right key).
-- The `\` key types `#`, and `~` with Shift (laptops).
+- The `\` key types `#`, and `~` with Shift (laptops). On the MacBook
+  the `\` key left of Return types `` ` `` and `~` instead (Adam,
+  2026-11-27).
 - Advantage 360, on the Mac as on Linux (Adam, 2026-11-16): `Shift+3`
   types `#`, the key right of `P` types `\` / `|`, and the top right key
   types `£` / `€`. On the "British" input source `#` and `€` are Option
