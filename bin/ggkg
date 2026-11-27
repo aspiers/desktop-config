@@ -2,10 +2,18 @@
 #
 # Set gitk geometry, and fonts for gitk and git-gui
 
+# macOS /bin/bash is 3.2, which has no associative arrays
+if (( BASH_VERSINFO < 4 )); then
+    [ -x /opt/homebrew/bin/bash ] && exec /opt/homebrew/bin/bash "$0" "$@"
+    echo >&2 "ggkg needs bash >= 4; aborting."
+    exit 1
+fi
+
 declare -A GEOMETRIES=(
     ionian '1385x844+456+163 238 179'
     aegean '2902x1834+442+78 446 333'
     celtic '2000x1300+42+78 446 333'
+    m6 '1400x900+50+40 300 220'
 )
 
 . $ZDOTDIR/lib/libhost.sh
@@ -30,8 +38,16 @@ fi
 # https://github.com/prati0100/git-gui/issues/29#issuecomment-1204650745
 git config --global gui.usettk 0
 
-xrdb_dpi="$( run-with-local-X-display xrdb -get Xft.dpi )"
+if [[ $OSTYPE == darwin* ]]; then
+    xrdb_dpi="none (macOS)"
+else
+    xrdb_dpi="$( run-with-local-X-display xrdb -get Xft.dpi )"
+fi
 case "$xrdb_dpi" in
+    "none (macOS)")
+        # No X, and Tk sizes are already in points: use libfonts' size
+        git_font_size="${medium_font_tk##* }"
+        ;;
     96)
         git_font_size=12
         ;;
@@ -54,9 +70,9 @@ case "$xrdb_dpi" in
 esac
 
 if [ -n "$git_font_size" ]; then
-    echo "Setting git gui font size to $git_font_size for $xrdb_dpi DPI"
-    git config --global gui.fontui "-family Roboto -size $git_font_size -weight normal -slant roman -underline 0 -overstrike 0"
-    git config --global gui.fontdiff "-family \"Source Code Pro\"  -size $git_font_size -weight normal -slant roman -underline 0 -overstrike 0"
+    echo "Setting git gui font size to $git_font_size (Xft.dpi: $xrdb_dpi)"
+    git config --global gui.fontui "-family \"$tk_font_name\" -size $git_font_size -weight normal -slant roman -underline 0 -overstrike 0"
+    git config --global gui.fontdiff "-family \"$tk_mono_font_name\"  -size $git_font_size -weight normal -slant roman -underline 0 -overstrike 0"
 
     gitk_config=~/.config/git/gitk
     cat <<EOF
@@ -79,5 +95,5 @@ EOF
     echo -e "\nAfter editing:\n"
     grep 'set uifont' $gitk_config || echo "uifont not found!"
     grep 'set textfont' $gitk_config || echo "textfont not found!"
-    grep 'set textfont' $gitk_config || echo "textfont not found!"
+    grep 'set mainfont' $gitk_config || echo "mainfont not found!"
 fi

@@ -162,6 +162,19 @@ aegean)
     large_font="xft:${large_font_name}:size=16"
     xl_font="xft:${xl_font_name}:size=20"
     ;;
+m6)
+    # MacBook Pro, 3024x1964 Retina.  macOS Tk sizes are in points and
+    # Roboto / Source Code Pro aren't installed, so use system fonts.
+    tk_font_name="Helvetica Neue"
+    tk_mono_font_name="Menlo"
+    tiny_font="xft:${tiny_font_name}:size=8"
+    small_font="xft:${small_font_name}:size=11"
+    medium_font="xft:${medium_font_name}:size=12"
+    medium_font_tk="{$tk_font_name} 12"
+    medium_font_tk_mono="{$tk_mono_font_name} 12"
+    large_font="xft:${large_font_name}:size=16"
+    xl_font="xft:${xl_font_name}:size=20"
+    ;;
 *)
     echo >&2 "libfonts: unsupported host $localhost_nickname"
     return 1
