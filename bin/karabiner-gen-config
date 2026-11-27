@@ -246,11 +246,8 @@ THUMB = variable("thumb")
 # is for work (Adam, 2026-11-16).
 PERSONAL_CHROME_PROFILE = "Profile 1"
 
-# What Thumb+8 (push-to-talk) and Thumb+9 (toggle) dictate with:
-# "macos" for macOS Dictation, "sussurro" to send Sussurro's hotkeys.
-DICTATION = "macos"
-# Sussurro's hotkeys on the Mac: its Linux super+8 / super+9, with Super
-# as Command. Match these to ~/.sussurro/config.yaml there.
+# Sussurro's hotkeys on the Mac: its super+8 / super+9 from
+# .sussurro/config.yaml, which Sussurro's macOS build reads as Command.
 SUSSURRO_HOTKEYS = {"8": ("8", "command"), "9": ("9", "command")}
 
 
@@ -475,21 +472,18 @@ def other_bindings() -> list[Json]:
 
 
 def dictation_bindings() -> list[Json]:
-    """Thumb+8 push-to-talk, Thumb+9 toggle, as Sussurro's super+8 /
-    super+9 on Linux. DICTATION picks the engine (Adam, 2026-11-14:
-    macOS Dictation for now, keeping Sussurro a one-line switch)."""
-    if DICTATION == "sussurro":
-        # Karabiner holds the hotkey down for as long as Thumb+8 is held,
-        # so Sussurro's own push-to-talk sees a held key.
-        return [m for n, (code, *mods) in SUSSURRO_HOTKEYS.items() for m in thumb(n, key(code, *mods))]
-    if DICTATION != "macos":
-        sys.exit(f"DICTATION must be macos or sussurro, not {DICTATION!r}")
+    """Thumb+8 push-to-talk, Thumb+9 toggle with Sussurro, as on Linux;
+    with Shift, macOS Dictation as a fallback (Adam, 2026-11-27)."""
+    # Karabiner holds the hotkey down for as long as Thumb+8 is held,
+    # so Sussurro's own push-to-talk sees a held key.
+    sussurro = [m for n, (code, *mods) in SUSSURRO_HOTKEYS.items() for m in thumb(n, key(code, *mods))]
     # The Dictation key toggles macOS Dictation, so push-to-talk presses
     # it again on release. Karabiner holds the last key of `to` until
     # Thumb+8/9 is released, and held, the key brought up Siri instead
     # (Adam, 2026-11-14), so vk_none goes last to make it a tap.
     tap = [{"consumer_key_code": "dictation"}, {"key_code": "vk_none"}]
-    return [{**manip, "to_after_key_up": tap[:1]} for manip in thumb("8", tap)] + thumb("9", tap)
+    macos = [{**manip, "to_after_key_up": tap[:1]} for manip in thumb("8", tap, "shift")] + thumb("9", tap, "shift")
+    return sussurro + macos
 
 
 def kinesis_end_rule() -> Json:

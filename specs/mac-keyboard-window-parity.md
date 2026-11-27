@@ -408,7 +408,8 @@ than shown, and it cannot do Neru's hints.
 | Thumb+`=` | Clear notifications |
 | Thumb+Alt+Shift+`/` | Search every key binding |
 | Thumb+Ctrl+`8` | Push-to-talk recording (dictation) |
-| Thumb+`8` / Thumb+`9` | Dictation: push-to-talk / toggle on and off. Linux: Sussurro's own hotkeys. macOS: macOS Dictation, through its Dictation key, for now; `DICTATION` in the generator switches to sending Sussurro's hotkeys (Adam, 2026-11-14) |
+| Thumb+`8` / Thumb+`9` | Dictation with Sussurro: push-to-talk / toggle on and off, through Sussurro's own hotkeys (macOS: `Cmd+8` / `Cmd+9`; Adam, 2026-11-27) |
+| Thumb+Shift+`8` / `9` | macOS only: the same with macOS Dictation, through its Dictation key, as a fallback (Adam, 2026-11-27) |
 
 ## 4. Windows
 
