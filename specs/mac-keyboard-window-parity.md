@@ -689,7 +689,7 @@ toggle floating?"), so it is the first candidate to revisit.
 | Thumb+Shift+arrows or `h` `j` `k` `l` | Move window 10 px | `move <dir>`: move the window in the tree |
 | Thumb+Alt+Shift+arrows or `h` `j` `k` `l` | Move window 50 px | **`join-with <dir>`**: group with the neighbour in a new container |
 | Thumb+`/` (Shift: reverse) | Cycle windows on this monitor and workspace | `focus dfs-next` / `dfs-prev`, wrapping round the workspace |
-| Thumb+Space | Raise | **`layout floating tiling`**: float or tile the window |
+| Thumb+Space | Raise | **`layout floating tiling`**: float or tile the window. Thumb+Return does the same, for keyboards whose Thumb key is Space (Preonic, Atreus; Adam, 2026-11-30) |
 | Thumb+Ctrl+`m` | Maximise (Linux: Thumb+Ctrl+Shift+`m`; AeroSpace has no horizontal-only maximise to keep on Thumb+Ctrl+`m`; Adam, 2026-11-16) | `fullscreen` toggle |
 | Thumb+`i` | Minimise | `macos-native-minimize` |
 | Thumb+`q` / Thumb+Ctrl+`q` | Close / kill | `close` / `close --quit-if-last-window` |

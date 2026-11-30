@@ -441,6 +441,9 @@ def window_operations() -> list[Json]:
     m += thumb("m", aerospace("fullscreen"), "ctrl")
     # Raise means nothing when tiling; Adam chose float/tile instead (5.7).
     m += thumb("spacebar", aerospace("layout floating tiling"))
+    # Also Thumb+Return, for keyboards whose Thumb key is Space itself, such
+    # as the Preonic and the Atreus (Adam, 2026-11-30).
+    m += thumb("return_or_enter", aerospace("layout floating tiling"))
     m += thumb("q", aerospace("close"))
     m += thumb("q", aerospace("close --quit-if-last-window"), "ctrl")
     # Modes. Thumb's own variable resets when Thumb is released.
