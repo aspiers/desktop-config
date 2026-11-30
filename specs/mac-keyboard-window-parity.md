@@ -561,7 +561,8 @@ turns it on for every external keyboard listed here, by USB ID.
 So right `command` is Thumb on every keyboard, and left `command` is
 Thumb too on the 360 and the Atreus (matched by the USB IDs in their keyd
 configs). The Preonic's keyd ID is not a USB ID, so only its right GUI
-key works. On the Kinesis boards, the Compose key (right Alt)
+key works. On the Kinesis boards and the Preonic (Adam,
+2026-11-30), the Compose key (right Alt)
 acts as right `option` does on the MacBook: Control in ordinary apps,
 Command in the exception apps (5.2). So the Kinesis boards also have
 exactly one Command and one Control in every app. Each is a single line

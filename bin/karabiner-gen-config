@@ -623,7 +623,9 @@ def modifier_rules() -> Json:
     # and Control in CONTROL_APPS; the Compose-position key is the reverse.
     # Kinesis Compose keys send right Alt (keyd configs), like the MacBook's
     # right option.
-    compose_keyboards = [[BUILT_IN], [device(*ADVANTAGE2, *ADVANTAGE_360)]]
+    # The Preonic too (Adam, 2026-11-30: no Command key in Orca on it).
+    preonic = {"type": "device_if", "identifiers": [{"device_address": PREONIC_ADDRESS}]}
+    compose_keyboards = [[BUILT_IN], [device(*ADVANTAGE2, *ADVANTAGE_360)], [preonic]]
     return rule(
         "Bottom row: Control position is Command and Compose position is "
         "Control, swapped in terminals, Emacs, VMs and Orca; MacBook left "
