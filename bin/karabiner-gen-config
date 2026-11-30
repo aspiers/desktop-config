@@ -669,10 +669,19 @@ def advantage_360_characters_rule() -> Json:
     def remap(code: str, modifiers: Json, to: list[Json]) -> Json:
         return {"type": "basic", "from": {"key_code": code, "modifiers": modifiers}, "to": to, "conditions": on_360}
 
+    # The Preonic is US-based too (keyd keyboardio-preonic.conf), so on the
+    # Mac's "British" layout its Shift+3 typed £ rather than # (Adam,
+    # 2026-11-30).
+    us_based = [
+        {
+            "type": "device_if",
+            "identifiers": device(*ADVANTAGE_360)["identifiers"] + [{"device_address": PREONIC_ADDRESS}],
+        }
+    ]
     return rule(
-        "Advantage 360: Shift+3 types #, right of P types \\ |, top right types £ € (spec 2.3)",
+        "Advantage 360 and Preonic: Shift+3 types #; 360: right of P types \\ |, top right types £ € (spec 2.3)",
         [
-            remap("3", shift, key("3", "right_option")),
+            {"type": "basic", "from": {"key_code": "3", "modifiers": shift}, "to": key("3", "right_option"), "conditions": us_based},
             remap("non_us_backslash", {"optional": ["shift", "caps_lock"]}, key("backslash")),
             remap("backslash", shift, key("2", "right_option")),
             remap("backslash", plain, key("3", "shift")),

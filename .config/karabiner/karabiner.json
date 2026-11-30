@@ -42296,7 +42296,7 @@
                         ]
                     },
                     {
-                        "description": "Advantage 360: Shift+3 types #, right of P types \\ |, top right types \u00a3 \u20ac (spec 2.3)",
+                        "description": "Advantage 360 and Preonic: Shift+3 types #; 360: right of P types \\ |, top right types \u00a3 \u20ac (spec 2.3)",
                         "manipulators": [
                             {
                                 "type": "basic",
@@ -42330,6 +42330,9 @@
                                             {
                                                 "vendor_id": 7504,
                                                 "product_id": 24926
+                                            },
+                                            {
+                                                "device_address": "ed-32-61-b8-bb-71"
                                             }
                                         ]
                                     }
