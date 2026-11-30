@@ -678,10 +678,16 @@ def advantage_360_characters_rule() -> Json:
             "identifiers": device(*ADVANTAGE_360)["identifiers"] + [{"device_address": PREONIC_ADDRESS}],
         }
     ]
+    on_preonic = [{"type": "device_if", "identifiers": [{"device_address": PREONIC_ADDRESS}]}]
     return rule(
-        "Advantage 360 and Preonic: Shift+3 types #; 360: right of P types \\ |, top right types £ € (spec 2.3)",
+        "Advantage 360 and Preonic: Shift+3 types #; 360: right of P types \\ |, top right types £ €; Preonic: Pause (Fn+3) types £ € (spec 2.3)",
         [
             {"type": "basic", "from": {"key_code": "3", "modifiers": shift}, "to": key("3", "right_option"), "conditions": us_based},
+            # The Preonic's firmware sends Pause from Fn+3, which Chrysalis
+            # offers where it has no F13 and above: £, and € with Shift, as
+            # keyd does on Linux (Adam, 2026-11-30).
+            {"type": "basic", "from": {"key_code": "pause", "modifiers": shift}, "to": key("2", "right_option"), "conditions": on_preonic},
+            {"type": "basic", "from": {"key_code": "pause", "modifiers": plain}, "to": key("3", "shift"), "conditions": on_preonic},
             remap("non_us_backslash", {"optional": ["shift", "caps_lock"]}, key("backslash")),
             remap("backslash", shift, key("2", "right_option")),
             remap("backslash", plain, key("3", "shift")),

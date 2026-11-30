@@ -169,7 +169,8 @@ The base layout is US, with UK changes:
   the `\` key left of Return types `` ` `` and `~` instead (Adam,
   2026-11-27).
 - Preonic, on the Mac (Adam, 2026-11-30): `Shift+3` types `#`, as on
-  the 360 below.
+  the 360 below, and Fn+`3` types `£` (with Shift, `€`): the firmware
+  sends Pause there, which Karabiner and keyd turn into the symbols.
 - Advantage 360, on the Mac as on Linux (Adam, 2026-11-16): `Shift+3`
   types `#`, the key right of `P` types `\` / `|`, and the top right key
   types `£` / `€`. On the "British" input source `#` and `€` are Option
