@@ -86,6 +86,11 @@ ADVANTAGE_360 = [(0x29EA, 0x0362), (0x1D50, 0x615E)]
 # the thumbs, the Model 01 a four-key thumb arc and a palm key (spec 5.6).
 ATREUS = [(0x1209, 0x2302)]
 MODEL_01 = [(0x1209, 0x2301)]
+# The Keyboardio Preonic connects by Bluetooth LE, which gives Karabiner no
+# vendor or product ID, only the device's Bluetooth address (from
+# Karabiner-EventViewer, Adam, 2026-11-30). It changes if the hardware is
+# replaced.
+PREONIC_ADDRESS = "ed-32-61-b8-bb-71"
 
 # Left-hand alpha shift on the built-in keyboard (spec 2.1): physical key
 # -> key it types. On the MacBook's ISO keyboard Karabiner reports the key
@@ -869,6 +874,12 @@ def modified_devices() -> list[Json]:
         }
         for vendor, product in ADVANTAGE2 + ADVANTAGE_360 + ATREUS + MODEL_01
         for pointing in (False, True)
+    ] + [
+        # The Preonic reports itself as a keyboard and a pointing device.
+        {
+            "identifiers": {"device_address": PREONIC_ADDRESS, "is_keyboard": True, "is_pointing_device": True},
+            "ignore": False,
+        }
     ]
 
 

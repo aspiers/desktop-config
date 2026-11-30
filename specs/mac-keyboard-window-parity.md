@@ -549,7 +549,7 @@ Thumb on each keyboard, worked out from this repository:
 | Kinesis Advantage 360 | a GUI key, side unknown | keyd leaves meta alone, so any GUI key is Super on Linux |
 | Keyboardio Atreus | left GUI, from Space held | `.config/chrysalis/atreus.json`: the right-thumb Space is a dual-use key, code 49981 (`0xC311` + Space; Kaleidoscope dual-use index 3 is left GUI, unchecked) |
 | Keyboardio Model 01 | right GUI, on the right thumb arc | Adam's `Model01-Firmware` fork, `aspiers` branch: the 2020 Chrysalis backup (`layer-0.json`, commit `8b4b6cd`) and the older sketch agree |
-| Keyboardio Preonic | a GUI key, side unknown | keyd leaves meta alone; no firmware export found |
+| Keyboardio Preonic | a GUI key, side unknown | keyd leaves meta alone; no firmware export found. On the Mac it connects by Bluetooth LE, so Karabiner knows it by its Bluetooth address, not a USB ID (Adam, 2026-11-30) |
 
 Karabiner remaps a keyboard only when its "Modify events" is on, and it
 left that off for the Advantage 360 (Adam, 2026-11-15), so the generator
