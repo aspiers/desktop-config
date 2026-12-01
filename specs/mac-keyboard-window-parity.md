@@ -635,8 +635,6 @@ Built as Karabiner rules (`bin/karabiner-gen-config`, `jumps()`) and
 
 Stubs and gaps, all unchecked on the Mac:
 
-- Thumb+`o` **Teams Planner** only focuses Teams: no reliable way found to
-  open Planner inside it.
 - Unbound: Thumb+Ctrl+`k` (Slack todo capture, a Linux script), Thumb+`=`
   (clear notifications), Thumb+Alt+Shift+`/` (binding search),
   Thumb+Ctrl+`8` (dictation), Orca's `Ctrl+Alt+o` token picker (uses
