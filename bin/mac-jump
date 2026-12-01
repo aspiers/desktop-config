@@ -273,6 +273,7 @@ EOF
 # choose built from source, which has -W (match whole words) where the
 # Homebrew release does not yet: compiled from ~/.local/src/choose with the
 # command-line developer tools on first use and when the source changes.
+# lib/choose/README.md says how that source is set up and patched.
 # Without it, fall back to Homebrew's choose and letter-by-letter matching.
 CHOOSE_SRC=$HOME/.local/src/choose
 CHOOSE_BUILT=${XDG_CACHE_HOME:-$HOME/.cache}/mac-jump/choose
