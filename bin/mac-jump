@@ -270,11 +270,42 @@ EOF
 # Fuzzy-pick a line from stdin with choose (brew install choose-gui) and
 # print its 0-based index; fails when cancelled. The window takes 90% of
 # the screen's width and height (Adam, 2026-11-14).
+# choose built from source, which has -W (match whole words) where the
+# Homebrew release does not yet: compiled from ~/.local/src/choose with the
+# command-line developer tools on first use and when the source changes.
+# Without it, fall back to Homebrew's choose and letter-by-letter matching.
+CHOOSE_SRC=$HOME/.local/src/choose
+CHOOSE_BUILT=${XDG_CACHE_HOME:-$HOME/.cache}/mac-jump/choose
+choose_built() {
+    local src=$CHOOSE_SRC/SDAppDelegate.m
+    [ -f "$src" ] || return 1
+    # After a failed build, don't retry on every pick until the source changes.
+    [ "$CHOOSE_BUILT.failed" -nt "$src" ] && return 1
+    if [ ! -x "$CHOOSE_BUILT" ] || [ "$src" -nt "$CHOOSE_BUILT" ]; then
+        mkdir -p "$(dirname "$CHOOSE_BUILT")"
+        if ! clang -fobjc-arc -O2 -framework Cocoa \
+            -sectcreate __TEXT __info_plist "$CHOOSE_SRC/Info.plist" \
+            "$src" -o "$CHOOSE_BUILT"; then
+            rm -f "$CHOOSE_BUILT"
+            touch "$CHOOSE_BUILT.failed"
+            return 1
+        fi
+    fi
+    [ -x "$CHOOSE_BUILT" ]
+}
+
 pick() {
     local index rows
     rows=$(osascript -l JavaScript -e "$ROWS_JXA" "$CHOOSE_FONT_SIZE" 2>/dev/null)
     case $rows in '' | *[!0-9]*) rows=25 ;; esac
-    index=$(choose -i -w 90 -n "$rows" -s "$CHOOSE_FONT_SIZE" -p "$1") || return 1
+    if choose_built; then
+        # -W: each space-separated word must appear as typed, in the order
+        # typed, not letter by letter (Adam, 2026-12-01: "foo bar" matched
+        # anything with f, o, o, b, a, r in order).
+        index=$("$CHOOSE_BUILT" -i -W -w 90 -n "$rows" -s "$CHOOSE_FONT_SIZE" -p "$1") || return 1
+    else
+        index=$(choose -i -w 90 -n "$rows" -s "$CHOOSE_FONT_SIZE" -p "$1") || return 1
+    fi
     [ "$index" -ge 0 ] 2>/dev/null || return 1
     echo "$index"
 }
