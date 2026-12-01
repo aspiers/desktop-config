@@ -295,7 +295,7 @@ Thumb+modifier+letter jumps:
 | Thumb+Ctrl+`k` | Capture a todo from Slack | same |
 | Thumb+Alt+`n` / Thumb+Shift+`n` | Notion app / picker of Notion tabs | same |
 | Thumb+Shift+`r` | Reclaim tab | same |
-| Thumb+Ctrl+`t` | (none) | **Teams meeting window** |
+| Thumb+Ctrl+`t` | (none) | **Teams meeting window**: cycles through call windows, told from the main window by title (Adam, 2026-12-01) |
 | Thumb+Shift+`o` | (none) | **Teams Activity**: `Cmd+4` (T; Adam, 2026-11-19) |
 | Thumb+Shift+`t` | (none: T in the terminal menu, `set-colour-theme --toggle`) | **Light / dark mode** (Adam, 2026-11-16) |
 | Thumb+Alt+`w` | WhatsApp tab | same |
@@ -637,7 +637,6 @@ Stubs and gaps, all unchecked on the Mac:
 
 - Thumb+`o` **Teams Planner** only focuses Teams: no reliable way found to
   open Planner inside it.
-- Thumb+Ctrl+`t` **Teams meeting window** cycles all Teams windows.
 - Unbound: Thumb+Ctrl+`k` (Slack todo capture, a Linux script), Thumb+`=`
   (clear notifications), Thumb+Alt+Shift+`/` (binding search),
   Thumb+Ctrl+`8` (dictation), Orca's `Ctrl+Alt+o` token picker (uses
