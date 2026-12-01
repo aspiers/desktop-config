@@ -1,6 +1,6 @@
---- SDAppDelegate.m.orig	2026-12-01 19:05:17.001001760 +0000
-+++ SDAppDelegate.m	2026-12-01 19:05:17.027102987 +0000
-@@ -500,7 +500,17 @@
+--- SDAppDelegate.m.orig
++++ SDAppDelegate.m
+@@ -500,7 +500,19 @@
      [self addShortcut:@"g" mods:NSControlKeyMask handler:^{ [_self cancel]; }];
      // Vim-style navigation: Ctrl+j (down), Ctrl+k (up)
      [self addShortcut:@"j" mods:NSControlKeyMask handler:^{ [_self moveSelectionDown]; }];
@@ -9,11 +9,13 @@
 +    // Ctrl+U edit the query as in readline and Emacs, so Ctrl+K no longer
 +    // moves up; Ctrl+P does.
 +    [self addShortcut:@"k" mods:NSControlKeyMask handler:^{
-+        NSTextView* editor = (NSTextView*)[_self.window fieldEditor:YES forObject:_self.queryField];
++        SDAppDelegate* me = _self;
++        NSTextView* editor = (NSTextView*)[me.window fieldEditor:YES forObject:me.queryField];
 +        [editor deleteToEndOfParagraph: nil];
 +    }];
 +    [self addShortcut:@"u" mods:NSControlKeyMask handler:^{
-+        NSTextView* editor = (NSTextView*)[_self.window fieldEditor:YES forObject:_self.queryField];
++        SDAppDelegate* me = _self;
++        NSTextView* editor = (NSTextView*)[me.window fieldEditor:YES forObject:me.queryField];
 +        [editor deleteToBeginningOfLine: nil];
 +    }];
  }

@@ -289,6 +289,8 @@ choose_built() {
             "$src" -o "$CHOOSE_BUILT"; then
             rm -f "$CHOOSE_BUILT"
             touch "$CHOOSE_BUILT.failed"
+            # The fallback choose matches far more loosely, so say why.
+            osascript -e 'display notification "Building choose failed; see ~/Library/Logs/mac-jump.log. Using the Homebrew choose, without word matching." with title "mac-jump"' 2>/dev/null
             return 1
         fi
     fi
