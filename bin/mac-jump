@@ -274,11 +274,7 @@ pick() {
     local index rows
     rows=$(osascript -l JavaScript -e "$ROWS_JXA" "$CHOOSE_FONT_SIZE" 2>/dev/null)
     case $rows in '' | *[!0-9]*) rows=25 ;; esac
-    # -W: each space-separated word of the query must appear as it is
-    # typed, not letter by letter (Adam, 2026-12-01: "foo bar" matched
-    # anything with f, o, o, b, a, r in order). choose needs the words in
-    # the order they appear in the line.
-    index=$(choose -i -W -w 90 -n "$rows" -s "$CHOOSE_FONT_SIZE" -p "$1") || return 1
+    index=$(choose -i -w 90 -n "$rows" -s "$CHOOSE_FONT_SIZE" -p "$1") || return 1
     [ "$index" -ge 0 ] 2>/dev/null || return 1
     echo "$index"
 }
