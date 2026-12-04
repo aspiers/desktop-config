@@ -83,7 +83,7 @@ ol.phases b{font-family:"Space Grotesk",sans-serif;font-size:17px;display:block;
    <p>In i3 each output shows its own workspace. Pin workspaces 1 to 6 to the external monitor and a workspace <code>S</code> to the laptop, and Thumb+1..6 changes only the external screen. Whatever is on the laptop stays visible. That is the same scheme the Mac already uses, except that i3 does it natively rather than by emulation.</p>
    <h3>Behaviour you keep</h3>
    <ul>
-    <li><b>Moving a window to the laptop</b> (Thumb+Alt+Shift+, / .) is <code>move container to output next</code>. It lands on S and is "sticky" from then on, with no stick/unstick bookkeeping. <code>screen-navigation</code>'s 343 lines go.</li>
+    <li><b>Moving a window to the laptop</b> (Thumb+Alt+Shift+, / .) is <code>i3-jump output next --move</code>. It lands on S and is "sticky" from then on, with no stick/unstick bookkeeping. <code>screen-navigation</code>'s 343 lines go.</li>
     <li><b>Thumb+, / .</b> step through 1 to 6 on the external screen only, never into S, as on the Mac.</li>
     <li><b>Undocked</b>, every workspace falls back to the laptop and S becomes a seventh workspace there. Fluxbox and AeroSpace behave the same way.</li>
     <li><b>Thumb+Shift+s</b> toggles the focused window onto S and back, as <code>mac-jump sticky</code> does. A mark records where it came from.</li>
@@ -101,8 +101,8 @@ assign [class="(?i)pavucontrol"] S
 assign [instance="google-chrome.*agent-browser.*"] S
 
 # Thumb+Alt+Shift+.  move window to the other monitor
-bindsym Mod4+Mod1+Shift+period move container \
-    to output next; focus output next</pre>
+bindsym Mod4+Mod1+Shift+period exec --no-startup-id \
+    i3-jump output next --move</pre>
    <div class="warn">
     <p><b>Check on the first real re-dock.</b> The user guide does not promise that workspaces move back to their assigned output when it reappears. The 4.20 release notes fix a bug where they didn't ("fix workspaces not moving to assigned output after output becomes available"), so it is meant to work. If it doesn't, the relayout step runs <code>[workspace=N] move workspace to output X</code> for each one.</p>
     <p>Output names come from the layout YAML at relayout time, because i3 matches connector or RandR monitor names, not EDID models. <code>workspace 1 output primary</code> also appears in the guide's examples.</p>
@@ -114,7 +114,7 @@ bindsym Mod4+Mod1+Shift+period move container \
 <section class="band top">
  <div class="wrap">
   <h2>Keybindings: Fluxbox's keys, with AeroSpace's tiling meanings where Fluxbox had none</h2>
-  <p>Thumb stays <code>Mod4</code>, which keyd already gives to the key right of Space, so nothing changes in keyd or the keyboard firmware. Where the Mac changed a key's meaning for tiling, i3 takes the Mac's meaning, so both machines behave the same. i3 command names are from its user guide. Rows marked "unchecked" need a test.</p>
+  <p>Thumb stays <code>Mod4</code>, which keyd already gives to the key right of Space, so nothing changes in keyd or the keyboard firmware. Where the Mac changed a key's meaning for tiling, i3 takes the Mac's meaning, so both machines behave the same. i3 command names are from its user guide. Rows marked "tried" ran in the Xvfb trial (bead <code>dc-sl98.1</code>); see the results below.</p>
   <div class="warn">
    <p><b>Thumb+arrows: the tree navigation that put you off i3 in 2020.</b> i3's <code>focus left</code> is directional, but it chooses the target from the container tree, not from geometry. Moving into a column split the other way lands on whichever window in it was focused last, not the one beside you (<code>con_descend_direction()</code> in i3 4.25.1's <code>src/con.c</code>). AeroSpace, which you like, makes the same choice (<code>mostRecentInhabitedChild</code> in its <code>FocusCommand.swift</code>). The difference is that AeroSpace keeps its tree shallow: it flattens one-child containers and makes nested containers alternate orientation. i3 does neither, so its trees grow deeper than the screen suggests. The <code>focus parent</code> / <code>child</code> keys in the 2020 config are optional; this plan binds neither.</p>
    <p>If the last-focused choice still grates, an IPC helper can make Thumb+arrows purely geometric, picking the nearest visible window in that direction as Fluxbox's <code>FocusLeft</code> does. That is about 30 lines, but the Mac would then behave differently.</p>
@@ -153,7 +153,7 @@ bindsym Mod4+Mod1+Shift+period move container \
     <li><b>Raise and lower</b> (Thumb+Space, Thumb+l). Tiled windows have no stacking order.</li>
     <li><b>Window and workspace menus</b>, and menus on desktop clicks. The root menu and the jump menu (Thumb+j) survive as rofi ports of <code>.fluxbox/my-menu</code> and <code>.fluxbox/jumpmenu</code>.</li>
     <li><b>Scrolling on the desktop</b> to change workspace. Tiled screens have no bare desktop.</li>
-    <li><b>Per-window focus protection</b> for agent-browser. Fluxbox's backported <code>FocusProtection {Deny, Refuse}</code> has no exact match. <code>no_focus</code> covers new windows, but <code>focus_on_window_activation</code> is global. Putting agent-browser on S, which is always visible, may make its activation requests take focus under the default <code>smart</code> setting. This is the biggest functional risk. Test it first.</li>
+    <li><b>Per-window focus protection</b> for agent-browser. Fluxbox's backported <code>FocusProtection {Deny, Refuse}</code> has no exact match. <code>no_focus</code> covers new windows, but <code>focus_on_window_activation</code> is global. Tried: under the default <code>smart</code>, agent-browser's Chrome on S took the focus on open, button clicks, links opening a new tab and <code>tab new</code>. <code>focus_on_window_activation urgent</code> stops that, but globally, and it also stops <code>wmctrl -a</code> focusing. Your call, in bead <code>dc-0ivq</code>.</li>
     <li><b>Horizontal-only and vertical-only maximise</b> for tiled windows. The Mac dropped these too.</li>
    </ul>
   </div>
@@ -171,7 +171,7 @@ bindsym Mod4+Mod1+Shift+period move container \
      <tr><td data-l="Today"><code>.fluxbox/keys.erb</code> (543 lines)</td><td data-l="Under i3">Static <code>.config/i3/config</code>, plus a rendered <code>include</code> (since i3 4.20) for output names and per-layout bindings. Replaces the 2020-21 config in <code>.config/i3/config</code>.</td><td data-l="Size">Medium</td></tr>
      <tr><td data-l="Today">Layout <code>windows:</code> rules → <code>~/.fluxbox/apps</code></td><td data-l="Under i3">A second renderer beside <code>fluxbox_renderer.py</code> emits <code>assign</code> / <code>for_window</code>. <code>screen: secondary</code> or <code>sticky: yes</code> become workspace S, and <code>position</code> / <code>size</code> apply only to floating rules. The YAML stays the source of truth.</td><td data-l="Size">Medium</td></tr>
      <tr><td data-l="Today"><code>fluxbox-focus-or-launch</code>, <code>fluxbox-focus-window</code>, <code>focus-active-window</code></td><td data-l="Under i3">One <code>i3-jump</code> helper shaped like <code>mac-jump</code>, with focus-or-launch, toggle (scratchpad), cycle (from <code>i3-msg -t get_tree</code>, optionally limited to one output for Thumb+b) and sticky.</td><td data-l="Size">Medium</td></tr>
-     <tr><td data-l="Today"><code>screen-navigation</code></td><td data-l="Under i3">Deleted. Built-in <code>focus output</code> / <code>move container to output</code> do its job.</td><td data-l="Size">Small</td></tr>
+     <tr><td data-l="Today"><code>screen-navigation</code></td><td data-l="Under i3">Deleted. <code>i3-jump output</code> orders monitors left to right for prev / next and monitor N, since i3 4.25.1 has no <code>focus output prev</code>.</td><td data-l="Size">Small</td></tr>
      <tr><td data-l="Today">Monitor pipeline Fluxbox steps: overlay, keys/apps render, restart in place, health check, then <code>desktop-layout</code> moves windows</td><td data-l="Under i3">Render the include, run <code>i3-msg reload</code> (no restart) and check workspace outputs. Most window moving disappears. Done in the Python controller's planner and in <code>setup-monitor</code>, whichever is authoritative at the time.</td><td data-l="Size">Large</td></tr>
      <tr><td data-l="Today"><code>fluxbox-session.target</code>, which about 20 user units hang off</td><td data-l="Under i3">A WM-neutral session target that both window managers start, so the watchers, tray diagnostics and keyd mapper run under either.</td><td data-l="Size">Small</td></tr>
      <tr><td data-l="Today"><code>bindings-help</code> reads <code>~/.fluxbox/keys</code></td><td data-l="Under i3">Add a reader for the i3 config, using the same convention of a one-line comment above each binding.</td><td data-l="Size">Small</td></tr>
@@ -186,11 +186,24 @@ bindsym Mod4+Mod1+Shift+period move container \
  <div class="wrap">
   <h2>Run it beside Fluxbox until it has earned the switch</h2>
   <ol class="phases">
-   <li><b>1. Nested trial</b>Static config and <code>i3-jump</code> in Xephyr with a temporary HOME. Check the "unchecked" rows and agent-browser focus.</li>
+   <li><b>1. Nested trial</b>Done under Xvfb with two fake outputs and a temporary HOME: static config, <code>i3-jump</code>, rofi menus. Results below.</li>
    <li><b>2. Second login session</b>i3 as a separate session choice; Fluxbox stays the default. Hand-written workspace-to-output lines for celtic+external.</li>
    <li><b>3. Monitor pipeline</b>Renderer for the i3 include, a WM-neutral session target, and reload instead of restart. A watcher logs workspace outputs after each dock to prove the move-back behaviour.</li>
    <li><b>4. Daily driver</b>Two weeks in normal use, then decide whether Fluxbox's code paths get removed.</li>
   </ol>
+  <h3>Phase 1 trial results (4 December 2026)</h3>
+  <p>i3 4.25.1 under Xvfb, with <code>fake-outputs</code> standing in for the external monitor (workspaces 1-6) and the laptop (S), driven by <code>xdotool</code> key presses and <code>i3-msg</code>.</p>
+  <ul>
+   <li><b>Thumb+/:</b> i3's <code>focus next</code> never leaves the innermost container. With a window A beside a column of B over C it only moves between B and C, or not at all with <code>focus_wrapping no</code>. <code>i3-jump cycle --workspace current</code> cycles A, B, C and wraps, as AeroSpace's dfs-next does, so that is bound instead.</li>
+   <li><b>Thumb+q / Thumb+Ctrl+q:</b> <code>kill</code> and <code>kill client</code> both close the window.</li>
+   <li><b>join-with:</b> <code>focus left; split v; focus right; move left</code> turns A | B | C into A | (B over C), as AeroSpace does. With no neighbour the chain's <code>focus</code> leaves for the other monitor, so <code>i3-jump join</code> does nothing at the workspace edge, and moves floating windows 50 px.</li>
+   <li><b>Snap presets:</b> <code>resize set</code> in ppt follows the window's output, but <code>move position</code> in ppt measures from the root window's origin, so on the laptop output the window jumped to the external one. <code>i3-jump snap</code> works in pixels from the workspace's own origin; checked on both outputs.</li>
+   <li><b>Monitors:</b> <code>focus output prev</code> fails ("No output matched"); <code>i3-jump output</code> replaces it and the Thumb+Alt+Shift+1..3 moves.</li>
+   <li><b>Workspaces:</b> Thumb+, / . stop at 1 and 6 and never enter S, also when the focus is on the laptop; S stays on the laptop.</li>
+   <li><b>Sticky, toggles, modes:</b> Thumb+Shift+s goes to S and back; a toggle hides into the scratchpad and shows a tiled window tiled again; reorg and passthru send and replace their notifications.</li>
+   <li><b>Config syntax:</b> an unquoted <code>exec</code> ends at a comma, so a binding whose regex has one must quote the whole command, and i3 does not expand one variable inside another.</li>
+   <li><b>agent-browser:</b> see "Fluxbox features with no i3 equivalent" above; open in bead <code>dc-0ivq</code>.</li>
+  </ul>
   <h3>i3 is X11-only, which clashes with your August comparison</h3>
   <p class="warn">The Wayland-capable Fluxbox replacement comparison (<code>docs/research/</code>, 18 August 2026) made a credible Wayland future mandatory and excluded X11-only window managers as dead ends. By that rule i3 is out. It also required the floating YAML autolayout engine, which your 14 November decision has since relaxed for a tiling window manager.</p>
   <p>I'd still start with i3, as a step towards Sway. Sway 1.12 is installed and reads nearly the same config and IPC, and that comparison rated it the "best durable command substrate". Under X11 the monitor controller, autorandr, xdotool, wmctrl, rofi's X11 mode, xfce4-panel and neru all keep working while the bindings and jump helper settle. Going straight to Sway means replacing all of those at the same time as the window manager. Keep the i3 config free of X-only tricks, and drive <code>i3-jump</code> through IPC (which Sway shares) rather than <code>xdotool</code>, so the later move is mostly the monitor pipeline.</p>
@@ -201,7 +214,7 @@ bindsym Mod4+Mod1+Shift+period move container \
    <li><b>Thumb+Return:</b> float/tile, as on the Mac. The root menu stays, as a rofi menu on another key; Thumb+Shift+Return, freed by dropping the window menu, is the proposed key.</li>
    <li><b>Joining with a neighbour</b> (Thumb+Alt+Shift+arrows): imitate AeroSpace's <code>join-with</code> with an i3 command chain, tested in the nested trial.</li>
   </ul>
-  <p class="note">Sources: the i3 user guide, <code>layout-saving.html</code> and <code>ipc.html</code> at i3wm.org, the 4.20, 4.21 and 4.25 release notes, the installed i3 4.25.1 and sway 1.12, and this repository's <code>.fluxbox/</code>, <code>.config/aerospace/aerospace.toml</code>, <code>bin/karabiner-gen-config</code> and <code>specs/mac-keyboard-window-parity.md</code>. Nothing on this page has been run under i3 yet.</p>
+  <p class="note">Sources: the i3 user guide, <code>layout-saving.html</code> and <code>ipc.html</code> at i3wm.org, the 4.20, 4.21 and 4.25 release notes, the installed i3 4.25.1 and sway 1.12, and this repository's <code>.fluxbox/</code>, <code>.config/aerospace/aerospace.toml</code>, <code>bin/karabiner-gen-config</code> and <code>specs/mac-keyboard-window-parity.md</code>. Only the phase 1 results above have been run under i3.</p>
  </div>
 </section>
 
@@ -212,16 +225,16 @@ const K=[
 ['g','Window operations'],
 ['Thumb+arrows','Focus that way','focus &lt;dir&gt;','<code>focus left</code> …','same'],
 ['Thumb+Shift+arrows / h j k l','Move 10 px','Move in tree','<code>move left</code>: in the tree when tiled, 10 px when floating','same'],
-['Thumb+Alt+Shift+arrows / h j k l','Move 50 px','join-with','Floating: <code>move left 50 px</code>. Tiled: join-with via command chain (unchecked)','mac'],
-['Thumb+/ (Shift: back)','Cycle windows on this head','dfs-next, wraps','<code>focus next</code> / <code>prev</code> (wrap unchecked)','same'],
+['Thumb+Alt+Shift+arrows / h j k l','Move 50 px','join-with','<code>i3-jump join</code>: floating, move 50 px; tiled, join-with via a command chain (tried)','mac'],
+['Thumb+/ (Shift: back)','Cycle windows on this head','dfs-next, wraps','<code>i3-jump cycle</code> over the workspace, wraps (tried: <code>focus next</code> stays in one container)','same'],
 ['Thumb+Ctrl+/','Cycle including minimised','Same as Thumb+/','<code>scratchpad show</code> cycles hidden windows','fb'],
 ['Thumb+Alt+Return','Window switcher','mac-jump windows','<code>rofi -show window</code>','same'],
 ['Thumb+1..6','Workspace N','workspace N','<code>workspace number N</code>, shown on the external monitor','same'],
 ['Thumb+, / .','Previous / next workspace','Steps 1..6, no wrap','Helper steps 1..6, no wrap','same'],
 ['Thumb+Alt+1..6, Alt+, / .','Take window there','Move, focus follows','<code>move container to workspace N; workspace N</code>','same'],
-['Thumb+Shift+, / .','Focus head left / right','Focus monitor, wraps','<code>focus output next</code> (toggles with two)','same'],
-['Thumb+Alt+Shift+, / .','Window to other head','Same, wraps','<code>move container to output next; focus output next</code>','same'],
-['Thumb+Alt+Shift+1..3','Window to head N','Window to monitor N','Output names rendered from the layout','same'],
+['Thumb+Shift+, / .','Focus head left / right','Focus monitor, wraps','<code>i3-jump output prev</code> / <code>next</code>, wraps (tried)','same'],
+['Thumb+Alt+Shift+, / .','Window to other head','Same, wraps','<code>i3-jump output prev</code> / <code>next --move</code> (tried)','same'],
+['Thumb+Alt+Shift+1..3','Window to head N','Window to monitor N','<code>i3-jump output N --move</code>, counted from the left (tried)','same'],
 ['Thumb+Space','Raise','Float / tile','<code>floating toggle</code>','mac'],
 ['Thumb+Return','Root menu','Float / tile','<code>floating toggle</code>','mac'],
 ['Thumb+Shift+Return','Window menu','None','Root menu, ported to rofi (proposed key)','fb'],
@@ -231,7 +244,7 @@ const K=[
 ['Thumb+Ctrl+m (Linux also Ctrl+Shift+m)','Maximise','fullscreen','<code>fullscreen toggle</code> on both','same'],
 ['Thumb+Shift+m','Maximise vertically','Unbound','Unbound for tiled windows','drop'],
 ['Thumb+Shift+s','Stick','Toggle onto S','Toggle onto S and back, using a mark','mac'],
-['Thumb+q / Ctrl+q','Close / kill','close / quit','<code>kill</code> / <code>kill client</code> (unchecked)','same'],
+['Thumb+q / Ctrl+q','Close / kill','close / quit','<code>kill</code> / <code>kill client</code> (tried)','same'],
 ['Thumb+Ctrl+p','Pass-through mode','Karabiner variable','<code>mode "passthru"</code>, <code>q</code> leaves','same'],
 ['Thumb+r','Reorganise mode','Karabiner variable','<code>mode "reorg"</code>','same'],
 ['Thumb+j','Jump menu','Jira tab picker','Jump menu ported to rofi','fb'],
@@ -246,7 +259,7 @@ const K=[
 ['t / a / f','None','Tiles / accordion / float','<code>layout toggle split</code> / <code>layout toggle tabbed stacking</code> / <code>floating toggle</code>','mac'],
 ['b, 0','None / two columns left','Balance, flatten','Not in i3\'s guide; dropped unless a helper earns it','drop'],
 ['Shift+2, Shift+;','Two columns, two rows','root h_tiles / v_tiles','<code>layout splith</code> / <code>splitv</code>','same'],
-['1..9','Snap to halves, quarters, thirds','Dropped','Floating windows only: <code>resize set</code> + <code>move position</code> in ppt','fb'],
+['1..9','Snap to halves, quarters, thirds','Dropped','Floating windows only: <code>i3-jump snap</code>, in pixels (tried: ppt positions miss on the laptop)','fb'],
 ['g','App jumps and global keys'],
 ['Thumb+letter, Thumb+mod+letter','All jumps per spec 3.1','Mac targets','Linux targets unchanged, through <code>i3-jump</code>. Toggles use the scratchpad','same'],
 ['Volume, brightness, screenshots, lock, blank, launcher, neru','As spec 3.5','Mac equivalents','<code>bindsym … exec</code>, same commands','same']
