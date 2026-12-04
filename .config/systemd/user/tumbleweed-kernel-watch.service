@@ -1,0 +1,10 @@
+[Unit]
+Description=Check whether Tumbleweed ships kernel-default >= 7.3.7 (dc-xtmo)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+SyslogIdentifier=tumbleweed-kernel-watch
+Type=oneshot
+ExecStart=%h/bin/tumbleweed-kernel-watch
+TimeoutStartSec=2min

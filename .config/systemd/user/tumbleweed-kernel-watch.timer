@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly check for Tumbleweed kernel-default >= 7.3.7 (dc-xtmo)
+
+[Timer]
+OnCalendar=*-*-* 03:00
+# The laptop is usually suspended at 03:00; run on the next wake instead.
+Persistent=true
+RandomizedDelaySec=30min
+
+[Install]
+WantedBy=timers.target
