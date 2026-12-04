@@ -7,15 +7,8 @@
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 
-Control Mod1 Mod4 r :MacroCmd {Exec fluxbox-reconfigure && notify-send -t 3000 'Reloaded fluxbox config'}
-
-# For some reason this doesn't always work:
-Shift Control Mod4 r :MacroCmd {Restart} {Exec notify-send -t 3000 "Restarted fluxbox" ""}
-# so offer an alternative:
-Control Mod1 Mod4 9 :MacroCmd {Restart} {Exec notify-send -t 3000 "Restarted fluxbox" ""}
-
-Control Mod1 Mod4 y :Exec ly --debug && notify-send -t 3000 'Applied auto-layout'
-# {Delay {Restart} 500000} {Delay {Exec notify-send -t 3000 "Restarted fluxbox" ""} 500000}
+# Reload or restart fluxbox, the layout, the panel or a user service
+Control Mod4 r :Exec reload-menu
 
 # Click on the desktop to get menus.  Make sure xfdesktop isn't running
 # as it will intercept the mouse clicks.
@@ -286,9 +279,6 @@ Control Mod4 e :Exec efck-chat-keyboard
 # any finer positioning.
 Mod4 minus :Exec neru grid --no-subgrid --action move_mouse
 Mod4 semicolon :Exec neru hints --action move_mouse
-
-# Reload fievel's config by restarting fievel-keyd.service
-Control Mod1 Mod4 f :Exec systemctl --user restart fievel-keyd && notify-send -t 3000 'Reloaded fievel config' || notify-send -u critical 'fievel-keyd restart failed'
 
 # Search every key binding (bin/bindings-help)
 Shift Mod1 Mod4 slash :Exec bindings-help

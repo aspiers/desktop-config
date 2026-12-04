@@ -1,0 +1,66 @@
+#!/bin/bash
+#
+# rofi menu of every desktop piece that can be reloaded or restarted:
+# fluxbox, the auto-layout, the XFCE panel, and each user service this
+# repository ships.  Bound to Ctrl+Super+R in .fluxbox/keys.erb.
+#
+# Usage: reload-menu [--list]
+#   --list  print the menu entries and their commands instead of showing rofi
+
+set -uo pipefail
+
+repo=$(cd "$(dirname "$(realpath "$0")")/.." && pwd)
+
+labels=(
+    'Reload fluxbox config'
+    'Restart fluxbox'
+    'Apply auto-layout'
+    'Restart XFCE panel'
+)
+commands=(
+    'fluxbox-reconfigure'
+    'fluxbox-remote Restart'
+    'ly --debug'
+    'xfce4-panel -r'
+)
+
+# Template units (foo@.service) need an instance, so they can't be
+# restarted from a menu.
+units=()
+for path in "$repo"/.config/systemd/user/*.service; do
+    unit=${path##*/}
+    [[ $unit == *@* ]] || units+=("$unit")
+done
+
+# One systemctl call for every state keeps the menu quick to open; the
+# state shows whether "restart" would really start a stopped service.
+id='' state=''
+while IFS='=' read -r key value; do
+    case $key in
+        Id) id=$value ;;
+        ActiveState) state=$value ;;
+    esac
+    if [[ -n $id && -n $state ]]; then
+        labels+=("Restart ${id%.service} ($state)")
+        commands+=("systemctl --user restart $id")
+        id='' state=''
+    fi
+done < <(systemctl --user show -p Id,ActiveState -- "${units[@]}")
+
+if [[ ${1:-} == --list ]]; then
+    for i in "${!labels[@]}"; do
+        printf '%s\t%s\n' "${labels[i]}" "${commands[i]}"
+    done
+    exit 0
+fi
+
+choice=$(printf '%s\n' "${labels[@]}" |
+    rofi-themed -dmenu -i -no-custom -format i -p reload) || exit 0
+[[ $choice =~ ^[0-9]+$ ]] || exit 0
+
+label=${labels[choice]}
+if sh -c "${commands[choice]}"; then
+    notify-send -t 3000 "$label: done"
+else
+    notify-send -u critical "$label: failed"
+fi
