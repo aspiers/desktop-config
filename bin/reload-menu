@@ -55,7 +55,7 @@ if [[ ${1:-} == --list ]]; then
 fi
 
 choice=$(printf '%s\n' "${labels[@]}" |
-    rofi-themed -dmenu -i -no-custom -format i -p reload) || exit 0
+    rofi-themed -F xl -dmenu -i -no-custom -format i -p reload) || exit 0
 [[ $choice =~ ^[0-9]+$ ]] || exit 0
 
 label=${labels[choice]}
