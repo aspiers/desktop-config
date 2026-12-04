@@ -1,0 +1,33 @@
+#!/bin/bash
+#
+# Notify once Tumbleweed's OSS repo carries kernel-default >= MIN_VERSION.
+# Reads the mirror's JSON listing, so it needs neither root nor a fresh
+# zypper cache (Tumbleweed doesn't refresh repos on its own).
+#
+# Usage: tumbleweed-kernel-watch [MIN_VERSION]    (default 7.3.7, see dc-usih)
+
+set -euo pipefail
+
+min="${1:-7.3.7}"
+url="${TW_KERNEL_LIST_URL:-https://download.opensuse.org/tumbleweed/repo/oss/x86_64/?jsontable&P=kernel-default-[0-9]*}"
+
+newest=$(
+    curl -fsSL --max-time 60 "$url" |
+        jq -r '.data[].name' |
+        sed -n 's/^kernel-default-\([0-9][0-9.]*[0-9]\)-.*\.rpm$/\1/p' |
+        sort -V | tail -n1
+)
+if [[ -z $newest ]]; then
+    echo "No kernel-default packages found at $url" >&2
+    exit 1
+fi
+
+if [[ $(printf '%s\n%s\n' "$min" "$newest" | sort -V | head -n1) != "$min" ]]; then
+    echo "Newest kernel-default is $newest; waiting for $min"
+    exit 0
+fi
+
+msg="kernel-default $newest is in Tumbleweed (wanted >= $min). Run zypper dup, then close dc-w58l. Stop this with: systemctl --user disable --now tumbleweed-kernel-watch.timer"
+echo "$msg"
+notify-send -u critical -a tumbleweed-kernel-watch "Tumbleweed kernel $newest available" "$msg" ||
+    echo "notify-send failed" >&2

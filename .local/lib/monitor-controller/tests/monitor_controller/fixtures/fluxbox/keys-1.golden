@@ -7,15 +7,11 @@
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 
-Control Mod1 Mod4 r :MacroCmd {Exec fluxbox-reconfigure && notify-send -t 3000 'Reloaded fluxbox config'}
+# Reload or restart fluxbox, the layout, the panel or a user service
+Control Mod4 r :Exec reload-menu
 
-# For some reason this doesn't always work:
-Shift Control Mod4 r :MacroCmd {Restart} {Exec notify-send -t 3000 "Restarted fluxbox" ""}
-# so offer an alternative:
-Control Mod1 Mod4 9 :MacroCmd {Restart} {Exec notify-send -t 3000 "Restarted fluxbox" ""}
-
-Control Mod1 Mod4 y :Exec ly --debug && notify-send -t 3000 'Applied auto-layout'
-# {Delay {Restart} 500000} {Delay {Exec notify-send -t 3000 "Restarted fluxbox" ""} 500000}
+# Start, stop, enable or view logs of any systemd unit (rofi-systemd)
+Shift Control Mod4 r :Exec env ROFI_SYSTEMD_ROFI_COMMAND='rofi-themed -F xl -dmenu -i -p' ROFI_SYSTEMD_TERM=top-term rofi-systemd
 
 # Click on the desktop to get menus.  Make sure xfdesktop isn't running
 # as it will intercept the mouse clicks.
@@ -258,7 +254,9 @@ Mod4 u :Exec fluxbox-focus-or-launch --toggle 'bluetuith.*' top-term --xl bluetu
 Shift Mod4 u :Exec fluxbox-focus-or-launch --toggle -c Blueman-manager blueman-manager
 
 Control Mod1 Mod4 b :Exec blank-all-screens
-Control Mod1 Mod4 d :Exec xfce4-display-settings
+Control Mod1 Mod4 d :Exec fluxbox-focus-or-launch --toggle -c 'Xfce4-display-settings' xfce4-display-settings
+# Toggle the external monitor off and on
+Shift Control Mod1 Mod4 d :Exec toggle-external-monitor
 #Control Mod1 Mod4 l :Exec xset dpms force standby
 Control Mod1 Mod4 l :Exec xscreensaver-command -activate
 # This calls xscreensaver-command -lock if xscreensaver is XFCE4's chosen locker
