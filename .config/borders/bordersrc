@@ -2,4 +2,4 @@
 # borders runs this when started without arguments, e.g. by the
 # org.adamspiers.borders launch agent; the call below configures that
 # running instance. Absolute path because launchd's PATH lacks ~/.local/bin.
-exec "$HOME/.local/bin/borders" active_color=0xffffffff width=5.0
+exec "$HOME/.local/bin/borders" active_color=0xff007aff width=5.0
