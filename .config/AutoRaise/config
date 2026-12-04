@@ -1,10 +1,13 @@
 # AutoRaise config: read only at startup, so restart AutoRaise after editing.
 # Options: https://github.com/sbmpost/AutoRaise#readme
 
-# Raise as soon as the mouse stops on a window (units of pollMillis).
-delay=1
+# Focus follows mouse without raising: focus the window as soon as the mouse
+# stops on it, and never raise it (units of pollMillis; 0 = off). focusDelay
+# needs AutoRaise built with -DEXPERIMENTAL_FOCUS_FIRST, otherwise it is ignored.
+focusDelay=1
+delay=0
 requireMouseStop=true
-# Hold Control to move across windows without raising them.
+# Hold Control to move across windows without focusing them.
 disableKey="control"
 
 # After Cmd-Tab or Cmd-`, move the pointer to the centre of the activated window
