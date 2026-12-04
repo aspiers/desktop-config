@@ -33,6 +33,10 @@ persistent-workspaces = ['1', '2', '3', '4', '5', '6', 'S']
 default-root-container-layout = 'tiles'
 default-root-container-orientation = 'auto'
 
+[gaps]
+inner.horizontal = 5
+inner.vertical = 5
+
 # With an external monitor attached it is the main one, and the laptop
 # screen is secondary (spec 3.3). macOS's main display is the one with the
 # menu bar, set in System Settings > Displays. A pattern that matches no
