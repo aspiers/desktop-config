@@ -57,8 +57,7 @@ S = 'secondary'
 # `if.app-id` form is soft-deprecated in favour of `if = 'test ...'` but
 # works on older AeroSpace releases too.
 
-# Workspace 1: main work. Chrome windows for workspaces 2 and 5 look the
-# same to AeroSpace, so they also land here; move them with Thumb+Alt+2/5.
+# Workspace 1: main work.
 [[on-window-detected]]
 if.app-id = 'com.stablyai.orca'
 run = 'move-node-to-workspace 1'
@@ -67,8 +66,12 @@ run = 'move-node-to-workspace 1'
 if.app-id = 'org.gnu.Emacs'
 run = 'move-node-to-workspace 1'
 
+# Chrome windows for workspaces 2 and 5 look the same to AeroSpace, so
+# only those present when AeroSpace starts go to 1; a window opened later
+# stays on the workspace it was opened from.
 [[on-window-detected]]
 if.app-id = 'com.google.Chrome'
+if.during-aerospace-startup = true
 run = 'move-node-to-workspace 1'
 
 [[on-window-detected]]
