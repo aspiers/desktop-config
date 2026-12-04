@@ -115,6 +115,10 @@ bindsym Mod4+Mod1+Shift+period move container \
  <div class="wrap">
   <h2>Keybindings: Fluxbox's keys, with AeroSpace's tiling meanings where Fluxbox had none</h2>
   <p>Thumb stays <code>Mod4</code>, which keyd already gives to the key right of Space, so nothing changes in keyd or the keyboard firmware. Where the Mac changed a key's meaning for tiling, i3 takes the Mac's meaning, so both machines behave the same. i3 command names are from its user guide. Rows marked "unchecked" need a test.</p>
+  <div class="warn">
+   <p><b>Thumb+arrows: the tree navigation that put you off i3 in 2020.</b> i3's <code>focus left</code> is directional, but it chooses the target from the container tree, not from geometry. Moving into a column split the other way lands on whichever window in it was focused last, not the one beside you (<code>con_descend_direction()</code> in i3 4.25.1's <code>src/con.c</code>). AeroSpace, which you like, makes the same choice (<code>mostRecentInhabitedChild</code> in its <code>FocusCommand.swift</code>). The difference is that AeroSpace keeps its tree shallow: it flattens one-child containers and makes nested containers alternate orientation. i3 does neither, so its trees grow deeper than the screen suggests. The <code>focus parent</code> / <code>child</code> keys in the 2020 config are optional; this plan binds neither.</p>
+   <p>If the last-focused choice still grates, an IPC helper can make Thumb+arrows purely geometric, picking the nearest visible window in that direction as Fluxbox's <code>FocusLeft</code> does. That is about 30 lines, but the Mac would then behave differently.</p>
+  </div>
   <div class="filter" role="group" aria-label="Filter rows">
    <button id="f-all" aria-pressed="true">All rows</button>
    <button id="f-diff" aria-pressed="false">Only differences from Fluxbox</button>
