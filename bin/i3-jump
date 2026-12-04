@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""Window jumps and workspace steps for i3, bound in .config/i3/config.
+
+The i3 counterpart of bin/mac-jump and fluxbox-focus-or-launch (see
+docs/i3-proposal.html). It reads and drives i3 through IPC only, never
+xdotool, so that it ports to Sway: set I3_JUMP_MSG=swaymsg.
+
+Usage:
+  i3-jump cycle [-c|-i|-r] [-t] [--output WHERE] [--workspace NAME]
+                [--not-title REGEX] [--reverse] PATTERN [LAUNCH-CMD...]
+  i3-jump sticky
+  i3-jump workspace prev|next [--move]
+  i3-jump join left|right|up|down
+  i3-jump output N|prev|next [--move]
+  i3-jump snap X Y WIDTH HEIGHT
+
+Put options before PATTERN: everything after it is the launch command.
+
+cycle focuses the next window matching PATTERN, a regex searched in the
+title, or with -c / -i / -r in the class, instance or role. With no
+match it runs LAUNCH-CMD. With --toggle, pressing it on the last match
+hides that window in the scratchpad instead of wrapping round. --output
+is current, primary, other (any but primary) or an output name.
+
+output focuses monitor N counted from the left, or the previous or next
+one, wrapping round; --move takes the focused window there.
+
+snap places a floating window at X,Y with the given size, all in percent
+of its workspace (Fluxbox's reorganise presets).
+"""
+
+import argparse
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass, field
+
+MSG = os.environ.get("I3_JUMP_MSG", "i3-msg")
+STICKY = "S"
+NUMBERED = [str(n) for n in range(1, 7)]
+SCRATCH = "__i3_scratch"
+DIRECTIONS = ["left", "right", "up", "down"]
+
+
+@dataclass
+class Window:
+    id: int
+    output: str
+    workspace: str
+    props: dict[str, str]
+    floating: bool = False
+    focused: bool = False
+    marks: list[str] = field(default_factory=list)
+    rect: dict[str, int] = field(default_factory=dict)
+    workspace_rect: dict[str, int] = field(default_factory=dict)
+
+
+def walk(node: dict, output: str = "", workspace: str = "", floating: bool = False,
+         workspace_rect: dict | None = None):
+    """Yield every window in the tree in i3's own order: left to right,
+    top to bottom, floating windows after tiled ones on each workspace."""
+    if node.get("type") == "output":
+        output = node["name"]
+    elif node.get("type") == "workspace":
+        workspace = node["name"]
+        workspace_rect = node.get("rect")
+    if node.get("window") or node.get("app_id"):
+        wp = node.get("window_properties") or {}
+        yield Window(
+            id=node["id"],
+            output=output,
+            workspace=workspace,
+            props={
+                "title": node.get("name") or "",
+                "class": wp.get("class") or node.get("app_id") or "",
+                "instance": wp.get("instance") or node.get("app_id") or "",
+                "role": wp.get("window_role") or "",
+            },
+            floating=floating or node.get("type") == "floating_con",
+            focused=node.get("focused", False),
+            marks=node.get("marks", []),
+            rect=node.get("rect", {}),
+            workspace_rect=workspace_rect or {},
+        )
+    for child in node.get("nodes", []):
+        yield from walk(child, output, workspace, floating, workspace_rect)
+    for child in node.get("floating_nodes", []):
+        yield from walk(child, output, workspace, True, workspace_rect)
+
+
+def windows(tree: dict) -> list[Window]:
+    # Hidden windows last, so a cycle starts with a visible one.
+    return sorted(walk(tree), key=lambda w: w.workspace == SCRATCH)
+
+
+def focused_window(tree: dict) -> Window | None:
+    return next((w for w in walk(tree) if w.focused), None)
+
+
+def focused_workspace(tree: dict) -> tuple[str, str]:
+    """Name and output of the workspace holding the focus."""
+
+    def find(node, output="", workspace=""):
+        if node.get("type") == "output":
+            output = node["name"]
+        elif node.get("type") == "workspace":
+            workspace = node["name"]
+        if node.get("focused"):
+            return workspace, output
+        for child in node.get("nodes", []) + node.get("floating_nodes", []):
+            if found := find(child, output, workspace):
+                return found
+        return None
+
+    return find(tree) or ("", "")
+
+
+def matching(wins: list[Window], field_name: str, pattern: str, *, outputs: set[str] | None = None,
+             workspace: str | None = None, not_title: str | None = None) -> list[Window]:
+    regex = re.compile(pattern)
+    exclude = re.compile(not_title) if not_title else None
+    return [
+        w for w in wins
+        if regex.search(w.props[field_name])
+        and (outputs is None or w.output in outputs)
+        and (workspace is None or w.workspace == workspace)
+        and not (exclude and exclude.search(w.props["title"]))
+    ]
+
+
+def tiled_mark(w: Window) -> str:
+    # i3 marks are unique across windows, so each carries its own ID.
+    return f"_i3jump_tiled:{w.id}"
+
+
+def hide(w: Window) -> str:
+    cmd = f"[con_id={w.id}] "
+    if not w.floating:
+        cmd += f"mark --add {tiled_mark(w)}, "
+    return cmd + "move scratchpad"
+
+
+def show(w: Window) -> str:
+    # focus on a scratchpad window shows it on the current workspace,
+    # floating; one hidden by hide() goes back into the tiling.
+    cmd = f"[con_id={w.id}] focus"
+    if tiled_mark(w) in w.marks:
+        cmd += f", floating disable, unmark {tiled_mark(w)}"
+    return cmd
+
+
+def plan_cycle(matches: list[Window], focused: int | None, toggle: bool = False,
+               reverse: bool = False) -> list[str] | None:
+    """Commands for one press of a cycle jump; None means launch."""
+    if not matches:
+        return None
+    order = matches[::-1] if reverse else matches
+    ids = [w.id for w in order]
+    if focused not in ids:
+        return [show(order[0])]
+    at = ids.index(focused)
+    if toggle:
+        commands = [hide(order[at])]
+        if at + 1 < len(order):
+            commands.append(show(order[at + 1]))
+        return commands
+    following = order[(at + 1) % len(order)]
+    return [] if following.id == focused else [show(following)]
+
+
+def plan_sticky(w: Window, visible: list[str]) -> list[str]:
+    """Toggle the window onto workspace S and back where it came from,
+    as mac-jump sticky does. A mark remembers the origin."""
+    prefix = f"_i3jump_from:{w.id}:"
+    if w.workspace != STICKY:
+        return [f"[con_id={w.id}] mark --add {prefix}{w.workspace}, move container to workspace {STICKY}",
+                f"[con_id={w.id}] focus"]
+    origin = next((m[len(prefix):] for m in w.marks if m.startswith(prefix)), None)
+    if origin is None:
+        origin = next((v for v in visible if v != STICKY), NUMBERED[0])
+        unmark = ""
+    else:
+        unmark = f"unmark {prefix}{origin}, "
+    return [f"[con_id={w.id}] {unmark}move container to workspace {origin}", f"[con_id={w.id}] focus"]
+
+
+def step_target(current: str, visible: list[str], direction: str) -> str | None:
+    """Workspace one step from the external monitor's, within 1..6 and
+    without wrapping. With no numbered workspace showing (undocked, on
+    S), S counts as the seventh."""
+    base = current if current in NUMBERED else next((v for v in visible if v in NUMBERED), None)
+    at = NUMBERED.index(base) if base else len(NUMBERED)
+    at += 1 if direction == "next" else -1
+    return NUMBERED[at] if 0 <= at < len(NUMBERED) else None
+
+
+def at_edge(w: Window, direction: str) -> bool:
+    """Whether a tiled window touches its workspace's edge on that side."""
+    r, ws = w.rect, w.workspace_rect
+    if not r or not ws:
+        return False
+    return {
+        "left": r["x"] <= ws["x"],
+        "right": r["x"] + r["width"] >= ws["x"] + ws["width"],
+        "up": r["y"] <= ws["y"],
+        "down": r["y"] + r["height"] >= ws["y"] + ws["height"],
+    }[direction]
+
+
+def join_commands(direction: str, w: Window) -> str | None:
+    """AeroSpace's join-with, imitated: wrap the neighbour in a container
+    split across the direction, then move the window into it. None when
+    there is no neighbour, as the chain's focus would leave the workspace."""
+    if w.floating:
+        return f"move {direction} 50 px"
+    if at_edge(w, direction):
+        return None
+    back = {"left": "right", "right": "left", "up": "down", "down": "up"}[direction]
+    split = "v" if direction in ("left", "right") else "h"
+    return f"focus {direction}; split {split}; focus {back}; move {direction}"
+
+
+def snap_commands(w: Window, x: int, y: int, width: int, height: int) -> str | None:
+    # i3 4.25.1 takes move position's ppt from the output's size but
+    # measures from the root window's origin, so a window on an output
+    # not at 0,0 jumped to another (trial, bead dc-sl98.1). Pixels it is.
+    if not w.floating or not w.workspace_rect:
+        return None
+    ws = w.workspace_rect
+    left = ws["x"] + ws["width"] * x // 100
+    top = ws["y"] + ws["height"] * y // 100
+    return f"resize set {width} ppt {height} ppt, move position {left} px {top} px"
+
+
+def output_target(outputs: list[dict], current: str, target: str) -> str | None:
+    """Output N counted from the left, or the one before or after the
+    current output in that order, wrapping round."""
+    names = [o["name"] for o in sorted((o for o in outputs if o.get("active")),
+                                       key=lambda o: (o["rect"]["x"], o["rect"]["y"]))]
+    if target in ("prev", "next"):
+        if current not in names:
+            return None
+        return names[(names.index(current) + (1 if target == "next" else -1)) % len(names)]
+    n = int(target)
+    return names[n - 1] if 0 < n <= len(names) else None
+
+
+def msg(*args: str):
+    result = subprocess.run([MSG, *args], capture_output=True, text=True)
+    if result.returncode and not result.stdout:
+        sys.exit(f"i3-jump: {MSG} {shlex.join(args)}: {result.stderr.strip()}")
+    return json.loads(result.stdout)
+
+
+def run(commands: list[str]) -> None:
+    if not commands:
+        return
+    for reply in msg("; ".join(commands)):
+        if not reply.get("success"):
+            sys.exit(f"i3-jump: {'; '.join(commands)}: {reply.get('error')}")
+
+
+def launch(cmd: list[str]) -> None:
+    # As fluxbox-focus-or-launch does, start through the user manager so
+    # the app gets its own journal stream, when that helper is installed.
+    if wrapper := shutil.which("run-with-new-privs"):
+        cmd = [wrapper, *cmd]
+    subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def cycle(args: argparse.Namespace) -> None:
+    tree = msg("-t", "get_tree")
+    outputs = None
+    if args.output == "current":
+        outputs = {focused_workspace(tree)[1]}
+    elif args.output in ("primary", "other"):
+        listed = [o for o in msg("-t", "get_outputs") if o.get("active")]
+        primary = next((o["name"] for o in listed if o.get("primary")), listed[0]["name"] if listed else "")
+        names = {o["name"] for o in listed}
+        outputs = {primary} if args.output == "primary" else names - {primary}
+    elif args.output:
+        outputs = {args.output}
+    workspace = focused_workspace(tree)[0] if args.workspace == "current" else args.workspace
+    found = matching(windows(tree), args.field, args.pattern, outputs=outputs,
+                     workspace=workspace, not_title=args.not_title)
+    focused = focused_window(tree)
+    commands = plan_cycle(found, focused.id if focused else None, args.toggle, args.reverse)
+    if commands is None:
+        if args.launch:
+            launch(args.launch)
+        return
+    run(commands)
+
+
+def visible_workspaces() -> list[str]:
+    return [ws["name"] for ws in msg("-t", "get_workspaces") if ws["visible"]]
+
+
+def sticky(_args: argparse.Namespace) -> None:
+    w = focused_window(msg("-t", "get_tree"))
+    if w is None:
+        sys.exit("i3-jump: sticky: no focused window")
+    run(plan_sticky(w, visible_workspaces()))
+
+
+def workspace(args: argparse.Namespace) -> None:
+    current = focused_workspace(msg("-t", "get_tree"))[0]
+    target = step_target(current, visible_workspaces(), args.direction)
+    if target is None:
+        return
+    go = f"workspace number {target}"
+    run([f"move container to workspace number {target}", go] if args.move else [go])
+
+
+def join(args: argparse.Namespace) -> None:
+    w = focused_window(msg("-t", "get_tree"))
+    if w is not None and (commands := join_commands(args.direction, w)):
+        run([commands])
+
+
+def output(args: argparse.Namespace) -> None:
+    tree = msg("-t", "get_tree")
+    name = output_target(msg("-t", "get_outputs"), focused_workspace(tree)[1], args.target)
+    if not name:
+        return
+    w = focused_window(tree)
+    if not args.move:
+        run([f"focus output {name}"])
+    elif w:
+        run([f"[con_id={w.id}] move container to output {name}", f"[con_id={w.id}] focus"])
+
+
+def snap(args: argparse.Namespace) -> None:
+    w = focused_window(msg("-t", "get_tree"))
+    if w is not None and (commands := snap_commands(w, args.x, args.y, args.width, args.height)):
+        run([f"[con_id={w.id}] {commands}"])
+
+
+def parse(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="i3-jump", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("cycle")
+    c.set_defaults(func=cycle, field="title")
+    # Option letters as fluxbox-focus-or-launch has them, so that script
+    # can hand its arguments straight over under i3.
+    c.add_argument("-c", "--class", dest="field", action="store_const", const="class")
+    c.add_argument("-i", "--instance", dest="field", action="store_const", const="instance")
+    c.add_argument("-r", "--role", dest="field", action="store_const", const="role")
+    c.add_argument("-t", "--toggle", action="store_true")
+    c.add_argument("-f", "--focus", action="store_true", help="ignored: i3 focuses new windows")
+    c.add_argument("-n", "--no-stick", action="store_true", help="ignored: nothing is sticky in i3")
+    c.add_argument("--output")
+    c.add_argument("--workspace")
+    c.add_argument("--not-title")
+    c.add_argument("--reverse", action="store_true")
+    c.add_argument("pattern")
+    c.add_argument("launch", nargs=argparse.REMAINDER)
+    sub.add_parser("sticky").set_defaults(func=sticky)
+    w = sub.add_parser("workspace")
+    w.set_defaults(func=workspace)
+    w.add_argument("direction", choices=["prev", "next"])
+    w.add_argument("--move", action="store_true")
+    j = sub.add_parser("join")
+    j.set_defaults(func=join)
+    j.add_argument("direction", choices=DIRECTIONS)
+    o = sub.add_parser("output")
+    o.set_defaults(func=output)
+    o.add_argument("target", help="N, prev or next")
+    o.add_argument("--move", action="store_true")
+    s = sub.add_parser("snap")
+    s.set_defaults(func=snap)
+    for name in ("x", "y", "width", "height"):
+        s.add_argument(name, type=int)
+    return parser.parse_args(argv)
+
+
+if __name__ == "__main__":
+    ns = parse(sys.argv[1:])
+    ns.func(ns)

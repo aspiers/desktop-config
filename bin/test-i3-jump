@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Checks for bin/i3-jump's window selection and workspace stepping, on
+hand-made i3 trees. The bindings themselves were checked under Xvfb in
+the trial for bead dc-sl98.1."""
+
+import importlib.machinery
+import importlib.util
+from pathlib import Path
+
+SCRIPT = Path(__file__).with_name("i3-jump")
+loader = importlib.machinery.SourceFileLoader("i3_jump", str(SCRIPT))
+spec = importlib.util.spec_from_loader(loader.name, loader)
+j = importlib.util.module_from_spec(spec)
+loader.exec_module(j)
+
+WS_RECT = {"x": 1920, "y": 0, "width": 1280, "height": 800}
+
+
+def win(id, title, cls="XTerm", instance="xterm", focused=False, marks=None, rect=None):
+    return {"id": id, "window": id * 10, "name": title, "focused": focused, "marks": marks or [],
+            "rect": rect or {}, "window_properties": {"class": cls, "instance": instance}}
+
+
+def ws(name, nodes=(), floating=(), focused=False, rect=None):
+    return {"type": "workspace", "name": name, "nodes": list(nodes), "focused": focused, "rect": rect or {},
+            "floating_nodes": [{"type": "floating_con", "nodes": [f]} for f in floating]}
+
+
+def tree(*outputs):
+    return {"nodes": [{"type": "output", "name": name, "nodes": [{"type": "con", "nodes": list(wss)}]}
+                      for name, wss in outputs]}
+
+
+T = tree(
+    ("__i3", [ws("__i3_scratch", floating=[win(9, "hidden btop")])]),
+    ("DP-2", [ws("1", [win(1, "emacs", "Emacs", "emacs"), {"nodes": [win(2, "term a"), win(3, "term b", focused=True)]}],
+                 floating=[win(4, "float")])]),
+    ("eDP-1", [ws("S", [win(5, "chrome", "Google-chrome", "google-chrome")], rect=WS_RECT)]),
+)
+
+wins = j.windows(T)
+# Tree order, floating after tiled, the scratchpad last.
+assert [w.id for w in wins] == [1, 2, 3, 4, 5, 9]
+assert wins[3].floating and wins[5].floating and not wins[0].floating
+assert j.focused_window(T).id == 3
+assert j.focused_workspace(T) == ("1", "DP-2")
+
+assert [w.id for w in j.matching(wins, "title", "term")] == [2, 3]
+assert [w.id for w in j.matching(wins, "class", "^Emacs$")] == [1]
+assert [w.id for w in j.matching(wins, "title", "", outputs={"eDP-1"})] == [5]
+assert [w.id for w in j.matching(wins, "title", "", workspace="1")] == [1, 2, 3, 4]
+assert [w.id for w in j.matching(wins, "title", "", not_title="term|float")] == [1, 5, 9]
+# Hidden windows are on no real output, so an output filter skips them.
+assert 9 not in [w.id for w in j.matching(wins, "title", "btop", outputs={"DP-2", "eDP-1"})]
+
+terms = j.matching(wins, "title", "term")
+by_id = {w.id: w for w in wins}
+assert j.plan_cycle([], None) is None, "no match: launch"
+assert j.plan_cycle(terms, 1) == ["[con_id=2] focus"], "focus elsewhere: first match"
+assert j.plan_cycle(terms, 3) == ["[con_id=2] focus"], "wraps round"
+assert j.plan_cycle(terms, 3, reverse=True) == ["[con_id=2] focus"]
+assert j.plan_cycle(terms, 2, reverse=True) == ["[con_id=3] focus"], "reverse wraps round"
+assert j.plan_cycle([by_id[3]], 3) == [], "only match already focused"
+# Toggle: hide the focused match and show the next; after the last, hide.
+assert j.plan_cycle(terms, 2, toggle=True) == [
+    "[con_id=2] mark --add _i3jump_tiled:2, move scratchpad", "[con_id=3] focus"]
+assert j.plan_cycle(terms, 3, toggle=True) == ["[con_id=3] mark --add _i3jump_tiled:3, move scratchpad"]
+assert j.plan_cycle([by_id[4]], 4, toggle=True) == ["[con_id=4] move scratchpad"], "floating stays floating"
+# A window hidden from the tiling goes back into it when shown.
+hidden = j.Window(id=7, output="__i3", workspace="__i3_scratch", props={}, floating=True,
+                  marks=["_i3jump_tiled:7"])
+assert j.show(hidden) == "[con_id=7] focus, floating disable, unmark _i3jump_tiled:7"
+assert j.plan_cycle([by_id[9]], 3, toggle=True) == ["[con_id=9] focus"]
+
+# Sticky: onto S with a mark, back to where it came from.
+assert j.plan_sticky(by_id[3], ["1", "S"]) == [
+    "[con_id=3] mark --add _i3jump_from:3:1, move container to workspace S", "[con_id=3] focus"]
+back = j.Window(id=5, output="eDP-1", workspace="S", props={}, marks=["other", "_i3jump_from:5:4"])
+assert j.plan_sticky(back, ["2", "S"]) == [
+    "[con_id=5] unmark _i3jump_from:5:4, move container to workspace 4", "[con_id=5] focus"]
+# No mark: the other visible workspace, or 1.
+assert j.plan_sticky(by_id[5], ["S", "2"]) == ["[con_id=5] move container to workspace 2", "[con_id=5] focus"]
+assert j.plan_sticky(by_id[5], ["S"])[0].endswith("workspace 1")
+
+# Workspace steps stay in 1..6, never wrap, never reach S.
+assert j.step_target("3", ["3", "S"], "next") == "4"
+assert j.step_target("3", ["3", "S"], "prev") == "2"
+assert j.step_target("6", ["6", "S"], "next") is None
+assert j.step_target("1", ["1", "S"], "prev") is None
+# Focus on the laptop's S: step from the external monitor's workspace.
+assert j.step_target("S", ["4", "S"], "next") == "5"
+# Undocked on S, nothing numbered showing: S counts as the seventh.
+assert j.step_target("S", ["S"], "prev") == "6"
+assert j.step_target("S", ["S"], "next") is None
+for current in [*j.NUMBERED, "S"]:
+    for direction in ("prev", "next"):
+        assert j.step_target(current, [current], direction) in [*j.NUMBERED, None]
+
+# join-with: a command chain when tiled with a neighbour, 50 px floating,
+# nothing at the workspace edge.
+mid = j.Window(id=1, output="eDP-1", workspace="S", props={},
+               rect={"x": 2560, "y": 0, "width": 640, "height": 800}, workspace_rect=WS_RECT)
+assert j.join_commands("left", mid) == "focus left; split v; focus right; move left"
+assert j.join_commands("up", mid) is None
+assert j.join_commands("right", mid) is None
+float_win = j.Window(id=2, output="eDP-1", workspace="S", props={}, floating=True)
+assert j.join_commands("down", float_win) == "move down 50 px"
+
+# Outputs counted from the left, prev/next wrapping round.
+outputs = [{"name": "eDP-1", "active": True, "rect": {"x": 1920, "y": 0}},
+           {"name": "DP-2", "active": True, "rect": {"x": 0, "y": 0}},
+           {"name": "HDMI-1", "active": False, "rect": {"x": 0, "y": 0}}]
+assert j.output_target(outputs, "DP-2", "1") == "DP-2"
+assert j.output_target(outputs, "DP-2", "2") == "eDP-1"
+assert j.output_target(outputs, "DP-2", "3") is None
+assert j.output_target(outputs, "DP-2", "next") == "eDP-1"
+assert j.output_target(outputs, "DP-2", "prev") == "eDP-1"
+assert j.output_target(outputs, "eDP-1", "next") == "DP-2"
+
+# Snap presets in pixels from the workspace's own origin.
+snapped = j.Window(id=3, output="eDP-1", workspace="S", props={}, floating=True, workspace_rect=WS_RECT)
+assert j.snap_commands(snapped, 50, 50, 50, 50) == "resize set 50 ppt 50 ppt, move position 2560 px 400 px"
+assert j.snap_commands(mid, 0, 0, 50, 100) is None, "tiled windows are left alone"
+
+# Options must come before the pattern; the rest is the launch command.
+ns = j.parse(["cycle", "--toggle", "-c", "x", "top-term", "--xl", "btop"])
+assert (ns.field, ns.pattern, ns.launch, ns.toggle) == ("class", "x", ["top-term", "--xl", "btop"], True)
+
+print("ok - i3-jump")
