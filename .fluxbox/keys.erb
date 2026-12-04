@@ -365,6 +365,9 @@ Control Mod4 e :Exec efck-chat-keyboard
 Mod4 minus :Exec neru grid --no-subgrid --action move_mouse
 Mod4 semicolon :Exec neru hints --action move_mouse
 
+# Reload fievel's config by restarting fievel-keyd.service
+Control Mod1 Mod4 f :Exec systemctl --user restart fievel-keyd && notify-send -t 3000 'Reloaded fievel config' || notify-send -u critical 'fievel-keyd restart failed'
+
 # Search every key binding (bin/bindings-help)
 Shift Mod1 Mod4 slash :Exec bindings-help
 

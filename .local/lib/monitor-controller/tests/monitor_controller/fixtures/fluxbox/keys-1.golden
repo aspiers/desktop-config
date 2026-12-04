@@ -258,7 +258,9 @@ Mod4 u :Exec fluxbox-focus-or-launch --toggle 'bluetuith.*' top-term --xl bluetu
 Shift Mod4 u :Exec fluxbox-focus-or-launch --toggle -c Blueman-manager blueman-manager
 
 Control Mod1 Mod4 b :Exec blank-all-screens
-Control Mod1 Mod4 d :Exec xfce4-display-settings
+Control Mod1 Mod4 d :Exec fluxbox-focus-or-launch --toggle -c 'Xfce4-display-settings' xfce4-display-settings
+# Toggle the external monitor off and on
+Shift Control Mod1 Mod4 d :Exec toggle-external-monitor
 #Control Mod1 Mod4 l :Exec xset dpms force standby
 Control Mod1 Mod4 l :Exec xscreensaver-command -activate
 # This calls xscreensaver-command -lock if xscreensaver is XFCE4's chosen locker
@@ -284,6 +286,9 @@ Control Mod4 e :Exec efck-chat-keyboard
 # any finer positioning.
 Mod4 minus :Exec neru grid --no-subgrid --action move_mouse
 Mod4 semicolon :Exec neru hints --action move_mouse
+
+# Reload fievel's config by restarting fievel-keyd.service
+Control Mod1 Mod4 f :Exec systemctl --user restart fievel-keyd && notify-send -t 3000 'Reloaded fievel config' || notify-send -u critical 'fievel-keyd restart failed'
 
 # Search every key binding (bin/bindings-help)
 Shift Mod1 Mod4 slash :Exec bindings-help
