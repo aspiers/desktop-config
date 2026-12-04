@@ -1,0 +1,71 @@
+#!/bin/bash
+# Checks bin/rofi-fluxbox-menu: flattened labels, skipped includes, and
+# that the chosen command runs.
+
+set -euo pipefail
+
+repo=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/bin"
+
+cat > "$tmp/bin/rofi-themed" <<'EOF'
+#!/bin/bash
+cat > "$ROFI_TEST_INPUT"
+grep -F "$ROFI_TEST_PICK" "$ROFI_TEST_INPUT"
+EOF
+chmod +x "$tmp/bin/rofi-themed"
+export PATH="$tmp/bin:$PATH" ROFI_TEST_INPUT="$tmp/input"
+
+cat > "$tmp/menu" <<EOF
+[begin] (Test menu)
+[encoding] {UTF-8}
+      [exec]   (Top) {echo top}
+#      [exec]   (Commented) {echo no}
+[submenu] (Tools)
+      [exec] (Write) {echo "a b" > $tmp/ran}
+[submenu] (Deeper)
+      [exec] (Deep) {echo deep}
+[end]
+[end]
+[submenu] (Fluxbox menu)
+[include] (/nonexistent)
+[end]
+[separator]
+      [exec] (Last) {echo last}
+[endencoding]
+[end]
+EOF
+
+export ROFI_TEST_PICK='Tools / Write'
+"$repo/bin/rofi-fluxbox-menu" "$tmp/menu"
+expected=$(printf '%s\t%s\n' \
+    'Top' 'echo top' \
+    'Tools / Write' "echo \"a b\" > $tmp/ran" \
+    'Tools / Deeper / Deep' 'echo deep' \
+    'Last' 'echo last')
+if [[ $(cat "$tmp/input") != "$expected" ]]; then
+    echo 'not ok - menu entries differ:' >&2
+    diff <(echo "$expected") "$tmp/input" >&2
+    exit 1
+fi
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    [[ -s $tmp/ran ]] && break
+    sleep 0.1
+done
+if [[ $(cat "$tmp/ran" 2>/dev/null) != 'a b' ]]; then
+    echo 'not ok - chosen command did not run' >&2
+    exit 1
+fi
+
+# The real menus parse to non-empty lists.
+for f in my-menu jumpmenu; do
+    export ROFI_TEST_PICK='no such entry'
+    "$repo/bin/rofi-fluxbox-menu" "$repo/.fluxbox/$f" || true
+    if ! [[ -s $tmp/input ]] || grep -qv $'\t' "$tmp/input"; then
+        echo "not ok - .fluxbox/$f did not parse" >&2
+        exit 1
+    fi
+done
+
+echo 'ok - rofi-fluxbox-menu'
