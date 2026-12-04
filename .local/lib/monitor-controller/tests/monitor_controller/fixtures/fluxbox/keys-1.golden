@@ -10,6 +10,9 @@
 # Reload or restart fluxbox, the layout, the panel or a user service
 Control Mod4 r :Exec reload-menu
 
+# Start, stop, enable or view logs of any systemd unit (rofi-systemd)
+Shift Control Mod4 r :Exec env ROFI_SYSTEMD_ROFI_COMMAND='rofi-themed -F xl -dmenu -i -p' ROFI_SYSTEMD_TERM=top-term rofi-systemd
+
 # Click on the desktop to get menus.  Make sure xfdesktop isn't running
 # as it will intercept the mouse clicks.
 # https://unix.stackexchange.com/questions/233423/fluxbox-toggle-rootmenu-using-mouse1#234578
