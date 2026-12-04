@@ -147,7 +147,7 @@ bindsym Mod4+Mod1+Shift+period move container \
    <ul>
     <li><b>Pixel-exact column layouts.</b> "Terminals left, Emacs right" becomes a split on workspace 1. Your spec already allows this: placement by monitor and workspace stays, exact sizes go. <code>append_layout</code> could pin the columns with placeholder windows if you miss them.</li>
     <li><b>Raise and lower</b> (Thumb+Space, Thumb+l). Tiled windows have no stacking order.</li>
-    <li><b>Root, window and workspace menus</b> on desktop clicks and Thumb+Return. The jump menu (Thumb+j) needs a rofi port of <code>.fluxbox/jumpmenu</code>.</li>
+    <li><b>Window and workspace menus</b>, and menus on desktop clicks. The root menu and the jump menu (Thumb+j) survive as rofi ports of <code>.fluxbox/my-menu</code> and <code>.fluxbox/jumpmenu</code>.</li>
     <li><b>Scrolling on the desktop</b> to change workspace. Tiled screens have no bare desktop.</li>
     <li><b>Per-window focus protection</b> for agent-browser. Fluxbox's backported <code>FocusProtection {Deny, Refuse}</code> has no exact match. <code>no_focus</code> covers new windows, but <code>focus_on_window_activation</code> is global. Putting agent-browser on S, which is always visible, may make its activation requests take focus under the default <code>smart</code> setting. This is the biggest functional risk. Test it first.</li>
     <li><b>Horizontal-only and vertical-only maximise</b> for tiled windows. The Mac dropped these too.</li>
@@ -190,12 +190,12 @@ bindsym Mod4+Mod1+Shift+period move container \
   <h3>i3 is X11-only, which clashes with your August comparison</h3>
   <p class="warn">The Wayland-capable Fluxbox replacement comparison (<code>docs/research/</code>, 18 August 2026) made a credible Wayland future mandatory and excluded X11-only window managers as dead ends. By that rule i3 is out. It also required the floating YAML autolayout engine, which your 14 November decision has since relaxed for a tiling window manager.</p>
   <p>I'd still start with i3, as a step towards Sway. Sway 1.12 is installed and reads nearly the same config and IPC, and that comparison rated it the "best durable command substrate". Under X11 the monitor controller, autorandr, xdotool, wmctrl, rofi's X11 mode, xfce4-panel and neru all keep working while the bindings and jump helper settle. Going straight to Sway means replacing all of those at the same time as the window manager. Keep the i3 config free of X-only tricks, and drive <code>i3-jump</code> through IPC (which Sway shares) rather than <code>xdotool</code>, so the later move is mostly the monitor pipeline.</p>
-  <h3>Decisions for you</h3>
+  <h3>Decided (Adam, 4 December 2026)</h3>
   <ul>
-   <li><b>Panel:</b> keep xfce4-panel (recommended, so the tray tooling keeps working) or switch to i3bar, which shows the mode natively.</li>
-   <li><b>Thumb+Return:</b> float/tile as on the Mac (recommended, since Space is Thumb on the Atreus and Preonic) or keep Fluxbox's root menu.</li>
-   <li><b>Wayland:</b> i3 now as a step to Sway (recommended), or Sway directly, accepting that the X11 tooling must be replaced first.</li>
-   <li><b>Joining with a neighbour</b> (Thumb+Alt+Shift+arrows): emulate AeroSpace's <code>join-with</code> with an i3 command chain, or drop it in favour of <code>split</code> keys in reorganise mode.</li>
+   <li><b>Wayland:</b> i3 now, as a step to Sway.</li>
+   <li><b>Panel:</b> keep xfce4-panel. Modes are shown with <code>notify-send</code>, as on Fluxbox.</li>
+   <li><b>Thumb+Return:</b> float/tile, as on the Mac. The root menu stays, as a rofi menu on another key; Thumb+Shift+Return, freed by dropping the window menu, is the proposed key.</li>
+   <li><b>Joining with a neighbour</b> (Thumb+Alt+Shift+arrows): imitate AeroSpace's <code>join-with</code> with an i3 command chain, tested in the nested trial.</li>
   </ul>
   <p class="note">Sources: the i3 user guide, <code>layout-saving.html</code> and <code>ipc.html</code> at i3wm.org, the 4.20, 4.21 and 4.25 release notes, the installed i3 4.25.1 and sway 1.12, and this repository's <code>.fluxbox/</code>, <code>.config/aerospace/aerospace.toml</code>, <code>bin/karabiner-gen-config</code> and <code>specs/mac-keyboard-window-parity.md</code>. Nothing on this page has been run under i3 yet.</p>
  </div>
@@ -219,7 +219,8 @@ const K=[
 ['Thumb+Alt+Shift+, / .','Window to other head','Same, wraps','<code>move container to output next; focus output next</code>','same'],
 ['Thumb+Alt+Shift+1..3','Window to head N','Window to monitor N','Output names rendered from the layout','same'],
 ['Thumb+Space','Raise','Float / tile','<code>floating toggle</code>','mac'],
-['Thumb+Return','Root menu','Float / tile','<code>floating toggle</code> (decision)','mac'],
+['Thumb+Return','Root menu','Float / tile','<code>floating toggle</code>','mac'],
+['Thumb+Shift+Return','Window menu','None','Root menu, ported to rofi (proposed key)','fb'],
 ['Thumb+l','Lower','Unbound','Unbound: no stacking when tiled','drop'],
 ['Thumb+i','Minimise','macOS minimise','<code>move scratchpad</code>','same'],
 ['Thumb+Ctrl+i','Restore minimised','Unbound','<code>scratchpad show</code>','fb'],
@@ -230,7 +231,7 @@ const K=[
 ['Thumb+Ctrl+p','Pass-through mode','Karabiner variable','<code>mode "passthru"</code>, <code>q</code> leaves','same'],
 ['Thumb+r','Reorganise mode','Karabiner variable','<code>mode "reorg"</code>','same'],
 ['Thumb+j','Jump menu','Jira tab picker','Jump menu ported to rofi','fb'],
-['Thumb+Shift / Ctrl+Return','Window / workspace menu','None','None','drop'],
+['Thumb+Ctrl+Return','Workspace menu','None','None','drop'],
 ['Alt+drag, Alt+right-drag','Move / resize','None','<code>floating_modifier Mod1</code>; <code>tiling_drag</code> moves tiled windows','same'],
 ['Scroll on desktop','Change workspace','None','No bare desktop to scroll on','drop'],
 ['Ctrl+drag titlebar','Group as tabs','Accordion','<code>layout tabbed</code> / <code>stacking</code>','new'],
