@@ -1,0 +1,19 @@
+# AutoRaise config: read only at startup, so restart AutoRaise after editing.
+# Options: https://github.com/sbmpost/AutoRaise#readme
+
+# Raise as soon as the mouse stops on a window (units of pollMillis).
+delay=1
+requireMouseStop=true
+# Hold Control to move across windows without raising them.
+disableKey="control"
+
+# After Cmd-Tab or Cmd-`, move the pointer to the centre of the activated window
+# and briefly enlarge it so it is easy to find.
+warpX=0.5
+warpY=0.5
+scale=2.0
+warpOnlyAcrossScreens=false
+
+# Keep focus on password/authorisation dialogs and the screenshot tool while
+# they are frontmost, so hovering elsewhere cannot steal keystrokes or selection.
+stayFocusedBundleIds="com.apple.SecurityAgent,com.apple.screencaptureui"
