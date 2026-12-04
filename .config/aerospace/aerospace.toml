@@ -66,14 +66,6 @@ run = 'move-node-to-workspace 1'
 if.app-id = 'org.gnu.Emacs'
 run = 'move-node-to-workspace 1'
 
-# Chrome windows for workspaces 2 and 5 look the same to AeroSpace, so
-# only those present when AeroSpace starts go to 1; a window opened later
-# stays on the workspace it was opened from.
-[[on-window-detected]]
-if.app-id = 'com.google.Chrome'
-if.during-aerospace-startup = true
-run = 'move-node-to-workspace 1'
-
 [[on-window-detected]]
 if.app-id = 'com.apple.Terminal'
 run = 'move-node-to-workspace 1'

@@ -657,9 +657,8 @@ Stubs and gaps, all unchecked on the Mac:
   shows it on the laptop screen like the others (read from AeroSpace's
   source, not tested).
 - New windows go to the Linux workspace by app (`on-window-detected`).
-  Chrome cannot be split between workspaces 1, 2 and 5 by app, so only
-  the windows present when AeroSpace starts go to 1; later ones stay on
-  the workspace they were opened from.
+  Chrome has no rule: its windows stay on the workspace they are opened
+  from (Adam, 2026-12-04).
 - **Sticky windows**: not supported ([#2][as-2]). What Linux keeps sticky
   on the secondary monitor lives on workspace `S` instead.
 - **Pop-ups**: System Settings floats. AeroSpace cannot centre or size a
