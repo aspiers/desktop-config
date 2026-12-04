@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Start AutoRaise at login. It reads ~/.config/AutoRaise/config only at startup. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.adamspiers.AutoRaise</string>
+    <!-- Launch via open so AutoRaise runs as a normal app, not as a launchd job:
+         quitting it with pkill does not make launchd restart it. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/open</string>
+        <string>-gj</string>
+        <string>/Applications/AutoRaise.app</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>
