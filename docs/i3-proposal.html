@@ -153,7 +153,7 @@ bindsym Mod4+Mod1+Shift+period exec --no-startup-id \
     <li><b>Raise and lower</b> (Thumb+Space, Thumb+l). Tiled windows have no stacking order.</li>
     <li><b>Window and workspace menus</b>, and menus on desktop clicks. The root menu and the jump menu (Thumb+j) survive as rofi ports of <code>.fluxbox/my-menu</code> and <code>.fluxbox/jumpmenu</code>.</li>
     <li><b>Scrolling on the desktop</b> to change workspace. Tiled screens have no bare desktop.</li>
-    <li><b>Per-window focus protection</b> for agent-browser. Fluxbox's backported <code>FocusProtection {Deny, Refuse}</code> has no exact match. <code>no_focus</code> covers new windows, but <code>focus_on_window_activation</code> is global. Tried: under the default <code>smart</code>, agent-browser's Chrome on S took the focus on open, button clicks, links opening a new tab and <code>tab new</code>. <code>focus_on_window_activation urgent</code> stops that, but globally, and it also stops <code>wmctrl -a</code> focusing. Your call, in bead <code>dc-0ivq</code>.</li>
+    <li><b>Per-window focus protection</b> for agent-browser. Fluxbox's backported <code>FocusProtection {Deny, Refuse}</code> has no exact match. <code>no_focus</code> covers new windows, but <code>focus_on_window_activation</code> is global. Tried: under the default <code>smart</code>, agent-browser's Chrome on S took the focus on open, button clicks, links opening a new tab and <code>tab new</code>. <code>focus_on_window_activation urgent</code> stops that, but globally, and it also stops <code>wmctrl -a</code> focusing. Decided (Adam, 5 December 2026): keep <code>urgent</code> for now, and later patch i3 with a per-window rule, as Fluxbox's FocusProtection is a backport in your OBS package (bead <code>dc-sl98.8</code>).</li>
     <li><b>Horizontal-only and vertical-only maximise</b> for tiled windows. The Mac dropped these too.</li>
    </ul>
   </div>
@@ -202,7 +202,7 @@ bindsym Mod4+Mod1+Shift+period exec --no-startup-id \
    <li><b>Workspaces:</b> Thumb+, / . stop at 1 and 6 and never enter S, also when the focus is on the laptop; S stays on the laptop.</li>
    <li><b>Sticky, toggles, modes:</b> Thumb+Shift+s goes to S and back; a toggle hides into the scratchpad and shows a tiled window tiled again; reorg and passthru send and replace their notifications.</li>
    <li><b>Config syntax:</b> an unquoted <code>exec</code> ends at a comma, so a binding whose regex has one must quote the whole command, and i3 does not expand one variable inside another.</li>
-   <li><b>agent-browser:</b> see "Fluxbox features with no i3 equivalent" above; open in bead <code>dc-0ivq</code>.</li>
+   <li><b>agent-browser:</b> see "Fluxbox features with no i3 equivalent" above.</li>
   </ul>
   <h3>i3 is X11-only, which clashes with your August comparison</h3>
   <p class="warn">The Wayland-capable Fluxbox replacement comparison (<code>docs/research/</code>, 18 August 2026) made a credible Wayland future mandatory and excluded X11-only window managers as dead ends. By that rule i3 is out. It also required the floating YAML autolayout engine, which your 14 November decision has since relaxed for a tiling window manager.</p>
