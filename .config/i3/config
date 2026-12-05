@@ -40,7 +40,8 @@ focus_wrapping no
 # button, opened a link in a new tab or opened a tab (trial for bead
 # dc-sl98.1).  Fluxbox protected that one window with FocusProtection;
 # i3 can only choose globally, and this also stops wmctrl -a focusing.
-# xdotool windowactivate and i3-jump still work.  Pending Adam's choice.
+# xdotool windowactivate and i3-jump still work.  Adam (2026-12-05):
+# patch i3 with a per-window rule later (bead dc-sl98.8).
 focus_on_window_activation urgent
 
 # Alt+drag moves, Alt+right-drag resizes; dragging a titlebar moves a
