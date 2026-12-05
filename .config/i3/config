@@ -286,7 +286,7 @@ bindsym $mod+p exec --no-startup-id i3-jump cycle --toggle -c '[Pp]avucontrol' p
 bindsym $mod+Shift+p exec --no-startup-id i3-jump cycle --toggle -c easyeffects easyeffects
 bindsym $mod+Shift+r exec --no-startup-id chrome-session-tabs 'app.reclaim.ai'
 bindsym $mod+Shift+Control+r exec --no-startup-id env ROFI_SYSTEMD_ROFI_COMMAND='rofi-themed -F xl -dmenu -i -p' ROFI_SYSTEMD_TERM=top-term rofi-systemd
-bindsym $mod+s exec --no-startup-id i3-jump cycle -c Slack slack
+bindsym $mod+s exec --no-startup-id i3-jump cycle -c '[Ss]lack' slack
 bindsym $mod+t exec --no-startup-id rofi-terminal-menu
 bindsym $mod+u exec --no-startup-id i3-jump cycle --toggle 'bluetuith.*' top-term --xl bluetuith --no-warning
 bindsym $mod+Shift+u exec --no-startup-id i3-jump cycle --toggle -c Blueman-manager blueman-manager
@@ -298,7 +298,7 @@ bindsym $mod+x exec --no-startup-id i3-jump cycle --output primary --workspace 1
 bindsym $mod+Control+x exec --no-startup-id rmx-window
 bindsym $mod+y exec --no-startup-id chrome-session-rofi youtube.com
 bindsym $mod+Control+y exec --no-startup-id chrome-session-tabs 'syncthing.*127.0.0.1:8384|localhost:8384' || open http://localhost:8384
-bindsym $mod+z exec --no-startup-id i3-jump cycle -c zulip zulip
+bindsym $mod+z exec --no-startup-id i3-jump cycle -c org.zulip.Zulip zulip
 bindsym $mod+Shift+z exec --no-startup-id chrome-session-rofi --no-tokenize 'Zoom meeting|Personal Meeting|://app.zoom.us/'
 bindsym $mod+Control+z exec --no-startup-id i3-jump cycle 'Zoom Meeting|Personal Meeting|://.*\.zoom\.us/'
 bindsym $mod+grave exec --no-startup-id i3-jump cycle --toggle btop top-term btop
