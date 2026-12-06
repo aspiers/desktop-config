@@ -20,5 +20,5 @@ TimeoutStopSec=10s
 StandardOutput=journal
 StandardError=journal
 
-[Install]
-WantedBy=fluxbox-session.target
+# Not enabled: .xsession-progs.d/person-adam.spiers/00-xfce4-panel-debug
+# starts it at login through xfce4-panel-debug-ensure, as setup-monitor does.

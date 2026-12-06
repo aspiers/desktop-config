@@ -17,5 +17,5 @@ TimeoutStopSec=10s
 StandardOutput=append:%h/.log/nm-applet.log
 StandardError=append:%h/.log/nm-applet.log
 
-[Install]
-WantedBy=fluxbox-session.target
+# Not enabled: the relayout's finalize step restarts this once the panel's
+# tray is up (8e38d6be); starting with the session target could beat the tray.
