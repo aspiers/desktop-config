@@ -14,8 +14,8 @@ Conflicts=monitor-watcher.service
 After=monitor-controller-shadow.service
 After=monitor-watcher-ng.service
 After=monitor-watcher.service
-PartOf=fluxbox-session.target
-After=fluxbox-session.target
+PartOf=desktop-session.target
+After=desktop-session.target
 StartLimitIntervalSec=60s
 StartLimitBurst=5
 OnFailure=monitor-controller-failed.service
@@ -110,4 +110,4 @@ RestrictAddressFamilies=AF_UNIX AF_NETLINK
 # after a successful cutover preflight, so that a stowed-but-unverified unit
 # cannot take authority at the next login.  See the cutover procedure on
 # dc-a5y.17.
-WantedBy=fluxbox-session.target
+WantedBy=desktop-session.target

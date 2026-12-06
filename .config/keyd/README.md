@@ -39,7 +39,7 @@ application-specific bindings consumed by `keyd-application-mapper`.
    systemctl --user enable keyd-application-mapper.service
    ```
 
-   The service starts with `fluxbox-session.target`, after the X session has
+   The service starts with `desktop-session.target`, after the X session has
    published `DISPLAY` to the user service manager.
 
 5. **Reload device configuration** after changes:

@@ -1,8 +1,8 @@
 [Unit]
 Description=XFCE panel with debug output
-PartOf=fluxbox-session.target
+PartOf=desktop-session.target
 Wants=xfce4-panel-debug-log.service
-After=fluxbox-session.target xfce4-panel-debug-log.service
+After=desktop-session.target xfce4-panel-debug-log.service
 
 [Service]
 Type=simple

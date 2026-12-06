@@ -39,7 +39,7 @@ cat > "$tmp_dir/systemctl" <<'EOF'
 #!/bin/sh
 printf '%s\n' "$*" >> "$FAKE_STATE_DIR/systemctl-calls"
 if [ "${FAKE_FAIL_STOP_ONCE:-0}" = 1 ] &&
-    [ "$*" = '--user stop fluxbox-session.target' ] &&
+    [ "$*" = '--user stop desktop-session.target' ] &&
     [ ! -e "$FAKE_STATE_DIR/stop-failed" ]; then
     : > "$FAKE_STATE_DIR/stop-failed"
     exit 1
@@ -59,10 +59,10 @@ run_helper() {
     FAKE_STATE_DIR="$tmp_dir" \
     LOGINCTL_COMMAND="$tmp_dir/loginctl" \
     SYSTEMCTL_COMMAND="$tmp_dir/systemctl" \
-    FLUXBOX_SESSION_RUNTIME_DIR="$tmp_dir/runtime" \
-    FLUXBOX_SESSION_POLL_SECONDS=0 \
-    FLUXBOX_SESSION_EXIT_AFTER_STOP=1 \
-        "$repo_root/bin/fluxbox-session-lifetime" "$@" >/dev/null
+    DESKTOP_SESSION_RUNTIME_DIR="$tmp_dir/runtime" \
+    DESKTOP_SESSION_POLL_SECONDS=0 \
+    DESKTOP_SESSION_EXIT_AFTER_STOP=1 \
+        "$repo_root/bin/desktop-session-lifetime" "$@" >/dev/null
 }
 
 assert_calls() {
@@ -74,11 +74,11 @@ reset_state
 printf '%s\n' active online closing > "$tmp_dir/state-3"
 run_helper register 3
 [ -e "$tmp_dir/runtime/session.3" ]
-assert_calls '--user start fluxbox-session.target'
+assert_calls '--user start desktop-session.target'
 : > "$tmp_dir/systemctl-calls"
 run_helper watch
 [ "$(cat "$tmp_dir/count-3")" = 3 ]
-assert_calls '--user stop fluxbox-session.target'
+assert_calls '--user stop desktop-session.target'
 echo "ok - active and online sessions are watched until explicit closing"
 
 reset_state
@@ -88,7 +88,7 @@ run_helper register 3
 : > "$tmp_dir/systemctl-calls"
 run_helper watch
 [ "$(cat "$tmp_dir/count-3")" = 3 ]
-assert_calls '--user stop fluxbox-session.target'
+assert_calls '--user stop desktop-session.target'
 echo "ok - transient show-session failure is retried without teardown"
 
 reset_state
@@ -96,7 +96,7 @@ printf '%s\n' FAIL > "$tmp_dir/state-3"
 run_helper register 3
 : > "$tmp_dir/systemctl-calls"
 run_helper watch
-assert_calls '--user stop fluxbox-session.target'
+assert_calls '--user stop desktop-session.target'
 echo "ok - successful session listing proves a removed session"
 
 reset_state
@@ -107,24 +107,24 @@ run_helper register 4
 : > "$tmp_dir/systemctl-calls"
 run_helper watch
 [ "$(cat "$tmp_dir/count-4")" = 3 ]
-assert_calls '--user stop fluxbox-session.target'
-echo "ok - one closing session cannot stop another live Fluxbox session"
+assert_calls '--user stop desktop-session.target'
+echo "ok - one closing session cannot stop another live desktop session"
 
 reset_state
 run_helper register 3
 : > "$tmp_dir/systemctl-calls"
 run_helper register 4
-assert_calls $'--user start fluxbox-session.target\n--user stop monitor-probe@*.service monitor-apply@*.service monitor-prepare@*.service monitor-finalize@*.service\n--user try-restart monitor-controller.service'
+assert_calls $'--user start desktop-session.target\n--user stop monitor-probe@*.service monitor-apply@*.service monitor-prepare@*.service monitor-finalize@*.service\n--user try-restart monitor-controller.service'
 echo "ok - overlapping login stops old workers and rebinds the controller"
 
 reset_state
 run_helper register 3
 run_helper unregister 3
-assert_calls '--user start fluxbox-session.target'
+assert_calls '--user start desktop-session.target'
 [ ! -e "$tmp_dir/runtime/session.3" ]
 : > "$tmp_dir/systemctl-calls"
 run_helper watch
-assert_calls '--user stop fluxbox-session.target'
+assert_calls '--user stop desktop-session.target'
 echo "ok - unregister leaves supervised target cleanup retryable"
 
 reset_state
@@ -133,7 +133,7 @@ if FAKE_FAIL_STOP_ONCE=1 run_helper watch; then
     exit 1
 fi
 FAKE_FAIL_STOP_ONCE=1 run_helper watch
-assert_calls $'--user stop fluxbox-session.target\n--user stop fluxbox-session.target'
+assert_calls $'--user stop desktop-session.target\n--user stop desktop-session.target'
 echo "ok - failed target stop remains retryable without session markers"
 
 reset_state
@@ -143,10 +143,10 @@ if run_helper register '../unsafe' >/dev/null 2>&1; then
 fi
 echo "ok - unsafe systemd instance/session IDs are rejected"
 
-unit="$repo_root/.config/systemd/user/fluxbox-session-lifetime@.service"
-grep -qx 'ExecStart=%h/bin/fluxbox-session-lifetime watch' "$unit"
+unit="$repo_root/.config/systemd/user/desktop-session-lifetime@.service"
+grep -qx 'ExecStart=%h/bin/desktop-session-lifetime watch' "$unit"
 grep -qx 'Restart=always' "$unit"
-if grep -Eq '^(PartOf|Requires)=fluxbox-session.target' "$unit"; then
+if grep -Eq '^(PartOf|Requires)=desktop-session.target' "$unit"; then
     echo "not ok - watcher must survive long enough to stop the target" >&2
     exit 1
 fi

@@ -1036,13 +1036,13 @@ def test_shadow_service_runs_fixed_venv_without_conflicting_with_watchers() -> N
     assert "monitor-watcher.service" not in conflicts
     assert "monitor-watcher-ng.service" not in conflicts
     assert conflicts == {"monitor-controller.service"}
-    assert "PartOf=fluxbox-session.target" in directives
-    assert "After=fluxbox-session.target" in directives
+    assert "PartOf=desktop-session.target" in directives
+    assert "After=desktop-session.target" in directives
     assert (
         "ExecCondition=/usr/bin/test -x "
         "%h/.local/share/monitor-controller/venv/bin/python"
     ) in directives
-    assert "WantedBy=fluxbox-session.target" in directives
+    assert "WantedBy=desktop-session.target" in directives
     assert "Environment=MONITOR_CONTROLLER_NAMESPACE=shadow" in directives
     assert "Environment=XDG_RUNTIME_DIR=%t" in directives
     unset = next(line for line in directives if line.startswith("UnsetEnvironment="))

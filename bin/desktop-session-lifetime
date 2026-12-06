@@ -11,12 +11,12 @@ set -eu
 
 mode=${1:-}
 session_id=${2:-}
-poll_seconds=${FLUXBOX_SESSION_POLL_SECONDS:-2}
-exit_after_stop=${FLUXBOX_SESSION_EXIT_AFTER_STOP:-0}
+poll_seconds=${DESKTOP_SESSION_POLL_SECONDS:-2}
+exit_after_stop=${DESKTOP_SESSION_EXIT_AFTER_STOP:-0}
 loginctl_command=${LOGINCTL_COMMAND:-loginctl}
 systemctl_command=${SYSTEMCTL_COMMAND:-systemctl}
 user_id=$(id -u)
-runtime_dir=${FLUXBOX_SESSION_RUNTIME_DIR:-${XDG_RUNTIME_DIR:-/run/user/$user_id}/fluxbox-session-lifetime}
+runtime_dir=${DESKTOP_SESSION_RUNTIME_DIR:-${XDG_RUNTIME_DIR:-/run/user/$user_id}/desktop-session-lifetime}
 lock="$runtime_dir/lock"
 
 valid_session_id() {
@@ -84,7 +84,7 @@ register_session() {
     done
     printf '%s\n' "$$" > "$marker.tmp"
     mv -f "$marker.tmp" "$marker"
-    if ! "$systemctl_command" --user start fluxbox-session.target; then
+    if ! "$systemctl_command" --user start desktop-session.target; then
         rm -f "$marker"
         flock -u 9
         return 1
@@ -146,11 +146,11 @@ watch_sessions() {
         done
 
         if [ "$live_references" -eq 0 ] && [ "$target_stopped" -eq 0 ]; then
-            echo "Last Fluxbox logind session ended; stopping fluxbox-session.target"
+            echo "Last desktop logind session ended; stopping desktop-session.target"
             # Hold the lock through the completed stop. A concurrent register
             # waits, then starts the target again after publishing its marker.
             # Failure exits nonzero under set -e and systemd restarts us.
-            "$systemctl_command" --user stop fluxbox-session.target
+            "$systemctl_command" --user stop desktop-session.target
             target_stopped=1
             flock -u 9
             if [ "$exit_after_stop" -eq 1 ]; then

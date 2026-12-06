@@ -1,7 +1,7 @@
 [Unit]
 Description=NetworkManager desktop tray applet
-PartOf=fluxbox-session.target
-After=fluxbox-session.target
+PartOf=desktop-session.target
+After=desktop-session.target
 
 [Service]
 Type=exec

@@ -1,7 +1,7 @@
 [Unit]
 Description=Application-specific keyd mappings
-PartOf=fluxbox-session.target
-After=fluxbox-session.target
+PartOf=desktop-session.target
+After=desktop-session.target
 
 [Service]
 Type=exec
@@ -13,4 +13,4 @@ StandardOutput=append:%S/keyd/app.log
 StandardError=append:%S/keyd/app.log
 
 [Install]
-WantedBy=fluxbox-session.target
+WantedBy=desktop-session.target
