@@ -238,7 +238,7 @@ def _celtic() -> tuple[FilesystemDesktopPlanningInputSource, RequestPlan]:
             "celtic",
             None,
             None,
-            "BOE NE135A1M-NY1",
+            "CSW MND508ZB1-1",
             128,
             DpiSource.LAYOUT,
             OverlaySelection.LAYOUT,
@@ -1611,7 +1611,7 @@ def test_revocation_rejects_cancellation_suppressing_late_publisher(
             "celtic",
             None,
             None,
-            "BOE NE135A1M-NY1",
+            "CSW MND508ZB1-1",
             (2880, 1885, 1584, 1296, 0, 1584, 2880, 942),
         ),
         (
