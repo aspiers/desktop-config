@@ -122,7 +122,7 @@ _PREPARE_UNIT = f"monitor-prepare@{_PREPARE_ACTION.value}.service"
 _FINALIZE_UNIT = f"monitor-finalize@{_FINALIZE_ACTION.value}.service"
 _MAPPING = (
     OutputMapping("DisplayPort-1", "DisplayPort-9"),
-    OutputMapping("eDP", "eDP"),
+    OutputMapping("eDP-1", "eDP"),
 )
 _EXPECTED_FLUXBOX_STATE: Final = (
     "8000x2160;DisplayPort-9=5120x2160+2880+0:primary,eDP=2880x1920+0+0:secondary"
@@ -177,7 +177,7 @@ def _sysfs_tree(root: Path) -> Path:
     return write_sysfs_connectors(
         root,
         (
-            ("card0-eDP-1", 73, _saved_edid("eDP")),
+            ("card0-eDP-1", 73, _saved_edid("eDP-1")),
             ("card0-DP-3", 91, _saved_edid("DisplayPort-1")),
         ),
     )
