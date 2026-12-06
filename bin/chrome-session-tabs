@@ -227,9 +227,9 @@ def focus_window(win):
     window_id = m.group(1)
 
     try:
-        run(['wmctrl', '-i', '-a', window_id], check=True)
+        run(['xdotool', 'windowactivate', window_id], check=True)
     except CalledProcessError:
-        die("wmctrl -i -a %s failed" % window_id)
+        die("xdotool windowactivate %s failed" % window_id)
 
 
 def focus_window_and_tab(win, tab_index):

@@ -1,3 +1,27 @@
 #!/bin/bash
+#
+# Usage: get-window-id              click a window to print its id
+#        get-window-id [-x] PATTERN print the id of the window that
+#                                   wmctrl [-x] -a PATTERN would focus
+#
+# The second form picks the first window in _NET_CLIENT_LIST whose
+# title, or with -x its WM_CLASS (instance.Class), contains PATTERN,
+# ignoring case.  It exists so callers can focus that window with
+# xdotool windowactivate instead: i3 under focus_on_window_activation
+# urgent ignores wmctrl -a, but honours xdotool's pager-source request.
 
-xwininfo -int | sed -nre "s/^xwininfo: Window id: ([0-9][0-9]*) .*$/\1/p"
+if [ $# -eq 0 ]; then
+    xwininfo -int | sed -nre "s/^xwininfo: Window id: ([0-9][0-9]*) .*$/\1/p"
+    exit
+fi
+
+list=-l
+[ "$1" = -x ] && { list=-lx; shift; }
+
+# wmctrl -l prints "id desktop host title", -lx "id desktop class host title".
+wmctrl $list | LIST=$list PATTERN=$1 awk '
+    { s = $0; sub(/^[^ ]+ +[^ ]+ +[^ ]+ /, "", s) }
+    ENVIRON["LIST"] == "-lx" { s = $3 }
+    index(tolower(s), tolower(ENVIRON["PATTERN"])) { print $1; found = 1; exit }
+    END { exit !found }
+'
