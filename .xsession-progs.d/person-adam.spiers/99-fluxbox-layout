@@ -1,3 +1,6 @@
 #!/bin/bash
 
+# ly places windows through Fluxbox; i3 places them by its own rules.
+[ "${DESKTOP_WM:-fluxbox}" = fluxbox ] || exit 0
+
 ly

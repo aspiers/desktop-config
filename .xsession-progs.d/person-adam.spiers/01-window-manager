@@ -25,7 +25,24 @@ cleanup_unrecorded_fluxbox_unit() {
     fi
 }
 
-if pgrep xfwm4; then
+# DESKTOP_WM comes from the login screen's session choice; see
+# system/usr/local/share/xsessions/xfce-i3.desktop. Fluxbox is the default.
+if [ "${DESKTOP_WM:-fluxbox}" = i3 ]; then
+    if pgrep -x xfwm4; then
+        echo "Found xfwm4; replacing with i3"
+        # A transient unit with KillMode=process, for the reasons given for
+        # Fluxbox below. --replace takes the WM selection from xfwm4, which
+        # then exits, so if i3 fails to start xfwm4 is still there.
+        if ! systemd-run --user --unit="i3-$(date +%s%N)$$" \
+            -p StandardOutput=journal -p StandardError=journal \
+            -p KillMode=process \
+            i3 --replace; then
+            echo >&2 "Failed to start desktop i3 unit"
+            exit 1
+        fi
+        ( exec 8>&-; xfdesktop -Q ) &
+    fi
+elif pgrep xfwm4; then
     echo "Found xfwm4; trying to replace with fluxbox"
     if pkill xfwm4; then
         # Transient service, NOT --scope: the systemd --user manager
