@@ -117,14 +117,6 @@ if.app-name-regex-substring = '^wish$'
 if.window-title-regex-substring = ' - gitk$'
 run = 'layout floating'
 
-# Outlook's pop-out windows (opened messages, attachments, drafts) have
-# no full-screen button, so AeroSpace's dialog heuristic floats them.
-# Tile them instead. They are titled "<subject> • <account email>", like
-# the main window; genuine dialogs (reminders, save prompts) lack that
-# suffix and keep floating.
-[[on-window-detected]]
-if.app-id = 'com.microsoft.Outlook'
-if.window-title-regex-substring = ' • \S+@\S+$'
 # Scratch windows from Thumb+` and Thumb+Shift+` (spec 5.4).
 [[on-window-detected]]
 if.app-id = 'com.mitchellh.ghostty'
@@ -135,4 +127,12 @@ run = 'layout floating'
 if.app-id = 'com.apple.ActivityMonitor'
 run = 'layout floating'
 
+# Outlook's pop-out windows (opened messages, attachments, drafts) have
+# no full-screen button, so AeroSpace's dialog heuristic floats them.
+# Tile them instead. They are titled "<subject> • <account email>", like
+# the main window; genuine dialogs (reminders, save prompts) lack that
+# suffix and keep floating.
+[[on-window-detected]]
+if.app-id = 'com.microsoft.Outlook'
+if.window-title-regex-substring = ' • \S+@\S+$'
 run = 'layout tiling'
