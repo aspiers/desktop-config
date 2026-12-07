@@ -5,8 +5,8 @@
 # way the call below configures the running instance.  Absolute path because
 # launchd's PATH lacks ~/.local/bin.
 if [ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" = Dark ]; then
-    color=0xffffffff  # white
+    color=0xffffffff width=5.0  # white
 else
-    color=0xff007aff  # Apple's systemBlue in light mode
+    color="glow(0xffff9500)" width=7.0  # Apple's systemOrange; glow and width stand out from the wallpaper
 fi
-exec "$HOME/.local/bin/borders" active_color=$color width=5.0
+exec "$HOME/.local/bin/borders" active_color="$color" width=$width
