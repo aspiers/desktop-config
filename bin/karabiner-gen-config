@@ -543,11 +543,12 @@ def reorganise_rule() -> Json:
     for code, direction in ARROWS.items():
         m += manipulators(code, aerospace(f"move {direction}"), conditions=mode)
         m += manipulators(code, aerospace(f"join-with {direction}"), "shift", mode)
-    # As on Linux, Left and Up shrink, Right and Down grow.
+    # As on Linux, Left and Up shrink, Right and Down grow. Through
+    # mac-jump, which also resizes floating windows.
     resize = {"left_arrow": "width -", "right_arrow": "width +", "up_arrow": "height -", "down_arrow": "height +"}
     for code, change in resize.items():
-        m += manipulators(code, aerospace(f"resize {change}50"), "ctrl", mode)
-        m += manipulators(code, aerospace(f"resize {change}200"), "ctrl+shift", mode)
+        m += manipulators(code, jump(f"resize {change}50"), "ctrl", mode)
+        m += manipulators(code, jump(f"resize {change}200"), "ctrl+shift", mode)
     for typed, args in {
         "m": "fullscreen",
         "t": "layout tiles horizontal vertical",

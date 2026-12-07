@@ -732,8 +732,8 @@ Thumb+Shift+`m` / Thumb+Ctrl+`m` (maximise one way), Thumb+Shift+`s`
 | `h` `j` `k` `l` | Focus | `focus <dir>` |
 | arrows | Move 10 px | `move <dir>` |
 | Shift+arrows | Move 50 px | **`join-with <dir>`** |
-| Ctrl+arrows | Resize 2% | `resize width` / `height` ±50 |
-| Ctrl+Shift+arrows | Resize 10% | `resize width` / `height` ±200 |
+| Ctrl+arrows | Resize 2% | `resize width` / `height` ±50; floating windows too, through `mac-jump resize` and System Events, since AeroSpace's `resize` refuses them ([#9][as-9]; Adam, 2026-12-07) |
+| Ctrl+Shift+arrows | Resize 10% | `resize width` / `height` ±200, floating windows likewise |
 | `m` | Maximise | `fullscreen` toggle |
 | **`t`** | (none) | `layout tiles horizontal vertical`: tiles, or flip orientation |
 | **`a`** | (none) | `layout accordion horizontal vertical`: accordion, or flip orientation |
@@ -756,6 +756,7 @@ still work inside the mode. Command syntax checked against AeroSpace's
 [`resize` man page source][aerospace-resize]; nothing has run on a Mac.
 
 [aerospace-resize]: https://github.com/nikitabobko/AeroSpace/blob/main/docs/aerospace-resize.adoc
+[as-9]: https://github.com/nikitabobko/AeroSpace/issues/9
 
 [aerospace-commands]: https://nikitabobko.github.io/AeroSpace/commands
 

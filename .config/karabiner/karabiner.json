@@ -7743,7 +7743,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width -50"
+                                        "shell_command": "~/bin/mac-jump resize width -50"
                                     }
                                 ],
                                 "conditions": [
@@ -7766,7 +7766,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width -50"
+                                        "shell_command": "~/bin/mac-jump resize width -50"
                                     }
                                 ],
                                 "conditions": [
@@ -7790,7 +7790,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width -200"
+                                        "shell_command": "~/bin/mac-jump resize width -200"
                                     }
                                 ],
                                 "conditions": [
@@ -7814,7 +7814,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width -200"
+                                        "shell_command": "~/bin/mac-jump resize width -200"
                                     }
                                 ],
                                 "conditions": [
@@ -7837,7 +7837,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width +50"
+                                        "shell_command": "~/bin/mac-jump resize width +50"
                                     }
                                 ],
                                 "conditions": [
@@ -7860,7 +7860,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width +50"
+                                        "shell_command": "~/bin/mac-jump resize width +50"
                                     }
                                 ],
                                 "conditions": [
@@ -7884,7 +7884,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width +200"
+                                        "shell_command": "~/bin/mac-jump resize width +200"
                                     }
                                 ],
                                 "conditions": [
@@ -7908,7 +7908,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width +200"
+                                        "shell_command": "~/bin/mac-jump resize width +200"
                                     }
                                 ],
                                 "conditions": [
@@ -7931,7 +7931,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height -50"
+                                        "shell_command": "~/bin/mac-jump resize height -50"
                                     }
                                 ],
                                 "conditions": [
@@ -7954,7 +7954,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height -50"
+                                        "shell_command": "~/bin/mac-jump resize height -50"
                                     }
                                 ],
                                 "conditions": [
@@ -7978,7 +7978,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height -200"
+                                        "shell_command": "~/bin/mac-jump resize height -200"
                                     }
                                 ],
                                 "conditions": [
@@ -8002,7 +8002,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height -200"
+                                        "shell_command": "~/bin/mac-jump resize height -200"
                                     }
                                 ],
                                 "conditions": [
@@ -8025,7 +8025,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height +50"
+                                        "shell_command": "~/bin/mac-jump resize height +50"
                                     }
                                 ],
                                 "conditions": [
@@ -8048,7 +8048,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height +50"
+                                        "shell_command": "~/bin/mac-jump resize height +50"
                                     }
                                 ],
                                 "conditions": [
@@ -8072,7 +8072,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height +200"
+                                        "shell_command": "~/bin/mac-jump resize height +200"
                                     }
                                 ],
                                 "conditions": [
@@ -8096,7 +8096,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height +200"
+                                        "shell_command": "~/bin/mac-jump resize height +200"
                                     }
                                 ],
                                 "conditions": [

@@ -18,6 +18,7 @@
 #   mac-jump scratch TITLE COMMAND [ARG...]
 #   mac-jump sticky
 #   mac-jump blank
+#   mac-jump resize width|height [+|-]PIXELS
 #
 # Simple focus-or-launch needs no helper: the Karabiner rules run
 # `open -b BUNDLE_ID` directly, and toggles send Cmd+H when the app is
@@ -549,8 +550,25 @@ windows() {
     aerospace focus --window-id "$(printf '%s\n' "$list" | sed -n "$((index + 1))s/ .*//p")"
 }
 
+# Resize the focused window. AeroSpace's resize refuses floating windows
+# (https://github.com/nikitabobko/AeroSpace/issues/9), so those are
+# resized through System Events, keeping the top-left corner where it is.
+RESIZE_JXA='function run([dimension, delta]) {
+    const process = Application("System Events").processes.whose({frontmost: true})[0];
+    const window = process.windows[0];
+    const size = window.size();
+    size[dimension === "width" ? 0 : 1] += Number(delta);
+    window.size = size;
+}'
+
+resize() {
+    [ $# -eq 2 ] || die "resize: need width or height, and a signed number"
+    aerospace resize "$1" "$2" 2>/dev/null && return
+    osascript -l JavaScript -e "$RESIZE_JXA" "$1" "$2" >/dev/null || die "resize: could not resize the front window"
+}
+
 case ${1:-} in
-    cycle|tab|emacs|outlook|teams|windows|hide|summon|scratch|sticky|blank)
+    cycle|tab|emacs|outlook|teams|windows|hide|summon|scratch|sticky|blank|resize)
         cmd=$1
         shift
         "$cmd" "$@"
