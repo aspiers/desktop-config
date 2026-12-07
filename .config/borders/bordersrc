@@ -1,5 +1,12 @@
 #!/bin/sh
 # borders runs this when started without arguments, e.g. by the
-# org.adamspiers.borders launch agent; the call below configures that
-# running instance. Absolute path because launchd's PATH lacks ~/.local/bin.
-exec "$HOME/.local/bin/borders" active_color=0xffffffff width=5.0
+# org.adamspiers.borders launch agent, and dark-scripter runs it through
+# ~/.config/dark-scripter/borders whenever the appearance changes; either
+# way the call below configures the running instance.  Absolute path because
+# launchd's PATH lacks ~/.local/bin.
+if [ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" = Dark ]; then
+    color=0xffffffff  # white
+else
+    color=0xff007aff  # Apple's systemBlue in light mode
+fi
+exec "$HOME/.local/bin/borders" active_color=$color width=5.0
