@@ -110,6 +110,13 @@ run = 'move-node-to-workspace 4'
 if.app-id = 'com.apple.systempreferences'
 run = 'layout floating'
 
+# gitk runs in Homebrew's Tk wish, which has no bundle ID, so match its
+# window title ("<repo>: All files - gitk").
+[[on-window-detected]]
+if.app-name-regex-substring = '^wish$'
+if.window-title-regex-substring = ' - gitk$'
+run = 'layout floating'
+
 # Outlook's pop-out windows (opened messages, attachments, drafts) have
 # no full-screen button, so AeroSpace's dialog heuristic floats them.
 # Tile them instead. They are titled "<subject> • <account email>", like
