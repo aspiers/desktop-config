@@ -210,6 +210,9 @@ scratch() {
     read -r id pid <<<"$(aerospace list-windows --all --format '%{window-id}|%{app-pid}|%{app-bundle-id}|%{window-title}' |
         awk -F'|' -v t="$title" '$3 == "com.mitchellh.ghostty" && $4 == t { print $1, $2; exit }')"
     if [ -z "$id" ]; then
+        # AeroSpace neither lists nor restores a minimised window, so
+        # replace one rather than start a second (Adam, 2026-12-07).
+        pkill -f -- "MacOS/ghostty --title=$title -e "
         open -na Ghostty --args --title="$title" -e "$@" || die "could not launch $title"
     elif [ "$id" = "$(aerospace list-windows --focused --format '%{window-id}' 2>/dev/null)" ]; then
         hide_app com.mitchellh.ghostty "$pid" back
