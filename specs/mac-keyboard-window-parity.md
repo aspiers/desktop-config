@@ -274,7 +274,7 @@ Thumb+letter, Linux and the agreed Mac / Windows targets:
 | `x` | Terminal windows (C) | same |
 | `y` | Picker of YouTube tabs | same |
 | `z` | Zulip | same |
-| `` ` `` | `btop` (T) | Activity Monitor |
+| `` ` `` | `btop` (T) | `btop` in a floating Ghostty window on the current workspace (T; Adam, 2026-12-07) |
 | `'` | Beeper | same |
 | Tab | Picker of every Chrome tab (`chrome-session-rofi`) | same |
 
@@ -297,6 +297,7 @@ Thumb+modifier+letter jumps:
 | Thumb+Shift+`r` | Reclaim tab | same |
 | Thumb+Ctrl+`t` | (none) | **Teams meeting window**: cycles through call windows, told from the main window by title (Adam, 2026-12-01) |
 | Thumb+Shift+`o` | (none) | **Teams Activity**: `Cmd+4` (T; Adam, 2026-11-19) |
+| Thumb+Shift+`` ` `` | (none) | **Activity Monitor**, floating on the current workspace (T; Adam, 2026-12-07) |
 | Thumb+Shift+`t` | (none: T in the terminal menu, `set-colour-theme --toggle`) | **Light / dark mode** (Adam, 2026-11-16) |
 | Thumb+Alt+`w` | WhatsApp tab | same |
 | Thumb+Ctrl+`y` | Syncthing web UI | unbound |
@@ -352,12 +353,15 @@ Source: `.fluxbox/layouts/` (one file per monitor setup, rules in
 `common/`).
 
 - **Workspace 1**: main work. Terminals in the left column of the main
-  monitor, Emacs in the right column, Orca, browser.
+  monitor, Emacs in the right column, Orca, browser. No rule sends them
+  there: they keep the workspace they are opened on.
 - **Workspace 2**: browser windows for side projects and Toucan.
 - **Workspace 3**: Firefox, `gitk`, Notion, LM Studio.
 - **Workspace 4**: communication: Slack, Telegram, Discord, Beeper, Zulip.
 - **Workspace 5**: personal browser window.
-- **Workspace 6**: monitoring (`btop` and friends), Kraken, Chrysalis.
+- **Workspace 6**: a scratch area for monitoring (`btop` and friends),
+  Kraken and Chrysalis, as Fluxbox has no scratchpad. Not carried over to
+  the Mac (Adam, 2026-12-07): see 5.4.
 - **Secondary monitor**: windows there are sticky, shown on every
   workspace: secondary browser windows, volume and Bluetooth tools,
   monitoring.
@@ -651,23 +655,40 @@ Stubs and gaps, all unchecked on the Mac:
 
 `.config/aerospace/aerospace.toml`, with no key bindings of its own:
 
-- Workspaces 1 to 6 are force-assigned to the main monitor, and a
+- Workspaces 1 to 5 (and 6, kept only for its keys) are force-assigned
+  to the main monitor, and a
   workspace `S` to the secondary one ([guide][as-guide], "Assign
   workspaces to monitors"). Undocked, `S` matches no monitor, so AeroSpace
   shows it on the laptop screen like the others (read from AeroSpace's
   source, not tested).
-- New windows go to the Linux workspace by app (`on-window-detected`).
-  Chrome has no rule: its windows stay on the workspace they are opened
+- New windows go to the Linux workspace by app (`on-window-detected`):
+  Firefox, Notion and LM Studio to 3, and messaging apps to 4, Microsoft
+  Teams included (Adam, 2026-12-07). Every other app opens on the current
+  workspace, as on Linux, where only those apps have a workspace rule.
+  Orca, Emacs and terminals have no rule (Adam, 2026-12-07); the first
+  config sent them to 1 by mistake. Chrome has no rule: its windows stay on the workspace they are opened
   from (Adam, 2026-12-04). That matches Linux, where Chrome on the primary
   monitor keeps its workspace (only `personal` and Panther windows go to
   5) and Chrome on a secondary monitor is sticky.
+- **No scratch workspace**: Linux's workspace 6 stood in for a scratchpad,
+  which Fluxbox lacks. AeroSpace has none either ([#272][as-272]), so
+  scratch windows float on the current workspace instead, and a toggle key
+  (T) brings them there or puts them away (Adam, 2026-12-07). Activity
+  Monitor is hidden and shown (`mac-jump summon`). `btop` runs in a Ghostty
+  window titled `btop` (`mac-jump scratch`), in a Ghostty process of its
+  own, so hiding it leaves other terminals showing. Putting either away
+  returns focus to the previously focused window, however it was focused
+  (`aerospace focus-back-and-forth`). Workspace 6 is no longer
+  persistent, and no app is sent there.
 - **Sticky windows**: not supported ([#2][as-2]). What Linux keeps sticky
   on the secondary monitor lives on workspace `S` instead.
-- **Pop-ups**: System Settings floats. AeroSpace cannot centre or size a
+- **Pop-ups**: System Settings, Activity Monitor and the `btop` window
+  float. AeroSpace cannot centre or size a
   floating window ([#494][as-494]), so pop-ups are not centred at 90%.
 
 [as-2]: https://github.com/nikitabobko/AeroSpace/issues/2
 [as-494]: https://github.com/nikitabobko/AeroSpace/issues/494
+[as-272]: https://github.com/nikitabobko/AeroSpace/issues/272
 
 ### 5.7 Thumb bindings for AeroSpace tiling (agreed, bead `dc-ql65.5`)
 

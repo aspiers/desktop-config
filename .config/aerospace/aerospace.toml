@@ -118,4 +118,14 @@ run = 'layout floating'
 [[on-window-detected]]
 if.app-id = 'com.microsoft.Outlook'
 if.window-title-regex-substring = ' • \S+@\S+$'
+# Scratch windows from Thumb+` and Thumb+Shift+` (spec 5.4).
+[[on-window-detected]]
+if.app-id = 'com.mitchellh.ghostty'
+if.window-title-regex-substring = '^btop$'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.ActivityMonitor'
+run = 'layout floating'
+
 run = 'layout tiling'

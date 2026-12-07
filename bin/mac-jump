@@ -13,7 +13,9 @@
 #   mac-jump outlook mail|calendar
 #   mac-jump teams chat|planner|activity|meeting
 #   mac-jump windows
-#   mac-jump hide BUNDLE_ID
+#   mac-jump hide [--back] BUNDLE_ID
+#   mac-jump summon BUNDLE_ID
+#   mac-jump scratch TITLE COMMAND [ARG...]
 #   mac-jump sticky
 #   mac-jump blank
 #
@@ -72,12 +74,13 @@ sticky() {
 # One osascript run for the whole of hide(): each run costs 100-300 ms,
 # and the System Events / Finder version took four (Adam, 2026-11-17:
 # hiding took 500-1000 ms). AppKit answers which apps are visible and
-# hides one directly. Arguments: bundle ID to hide, this workspace's
-# windows as "ID BUNDLE_ID" lines, path to aerospace. Prints "return" when
+# hides one directly. Arguments: bundle ID to hide, this workspace's other
+# windows as "ID BUNDLE_ID ..." lines, path to aerospace, and optionally the
+# PID of the one instance of the app to hide. Prints "return" when
 # the caller should come back to the workspace afterwards.
 read -r -d '' HIDE_JXA <<'EOF'
 function run(argv) {
-    const [bundle, windows, aerospace] = argv;
+    const [bundle, windows, aerospace, pid] = argv;
     ObjC.import('AppKit');
     const running = ObjC.unwrap($.NSWorkspace.sharedWorkspace.runningApplications);
     // AeroSpace still lists a hidden app's windows, and focusing one would
@@ -91,7 +94,7 @@ function run(argv) {
     let other = '';
     for (const line of windows.split('\n')) {
         const [id, owner] = line.split(' ');
-        if (id && owner !== bundle && visible.has(owner)) { other = id; break; }
+        if (id && visible.has(owner)) { other = id; break; }
     }
     const shell = Application.currentApplication();
     shell.includeStandardAdditions = true;
@@ -107,7 +110,10 @@ function run(argv) {
     } else {
         result = 'return';
     }
-    for (const app of ObjC.unwrap($.NSRunningApplication.runningApplicationsWithBundleIdentifier(bundle))) {
+    const apps = pid
+        ? [$.NSRunningApplication.runningApplicationWithProcessIdentifier(Number(pid))]
+        : ObjC.unwrap($.NSRunningApplication.runningApplicationsWithBundleIdentifier(bundle));
+    for (const app of apps) {
         app.hide;
     }
     return result;
@@ -136,13 +142,29 @@ blank() {
 # follows it (Adam, 2026-11-16: hiding Claude on workspace 3 jumped to
 # Teams on 2).
 hide() {
+    local back=''
+    [ "${1:-}" != --back ] || { back=back; shift; }
     [ $# -eq 1 ] || die "hide: need one bundle ID"
-    local workspace windows result
+    hide_app "$1" '' "$back"
+}
+
+# hide() for bundle ID $1, or with PID $2 only that instance of it. With
+# $3 = back, focus first returns to the previously focused window, however
+# it was focused (Adam, 2026-12-07); HIDE_JXA then refocuses the first
+# window listed, which is that one.
+hide_app() {
+    local workspace windows result process
+    [ "${3:-}" != back ] || aerospace focus-back-and-forth 2>/dev/null
     workspace=$(aerospace list-workspaces --focused)
-    windows=$(aerospace list-windows --workspace focused --format '%{window-id} %{app-bundle-id}')
-    if ! result=$(osascript -l JavaScript -e "$HIDE_JXA" "$1" "$windows" "$(command -v aerospace)"); then
+    windows=$({
+        aerospace list-windows --focused --format '%{window-id} %{app-bundle-id} %{app-pid}' 2>/dev/null
+        aerospace list-windows --workspace focused --format '%{window-id} %{app-bundle-id} %{app-pid}'
+    } | awk -v b="$1" -v p="${2:-}" '(p == "" ? $2 != b : $3 != p) && !seen[$1]++')
+    if ! result=$(osascript -l JavaScript -e "$HIDE_JXA" "$1" "$windows" "$(command -v aerospace)" "${2:-}"); then
         # Fall back to the slower System Events way, then come back.
-        osascript -e "tell application \"System Events\" to set visible of (first process whose bundle identifier is \"$1\") to false" \
+        process="bundle identifier is \"$1\""
+        [ -z "${2:-}" ] || process="unix id is $2"
+        osascript -e "tell application \"System Events\" to set visible of (first process whose $process) to false" \
             >/dev/null || die "could not hide $1"
         result=return
     fi
@@ -153,6 +175,49 @@ hide() {
         aerospace workspace "$workspace" 2>/dev/null
     fi
     return 0
+}
+
+# Show or launch an app with its windows on this workspace, for apps that
+# Linux kept on its scratch workspace 6 (spec 5.4). Windows are moved both
+# before and after `open`: a hidden app's windows may be listed only once
+# unhidden, and AeroSpace may follow the activation to their old workspace.
+summon() {
+    [ $# -eq 1 ] || die "summon: need one bundle ID"
+    local workspace
+    workspace=$(aerospace list-workspaces --focused)
+    summon_windows "$1" "$workspace"
+    open -b "$1" || die "could not open $1"
+    summon_windows "$1" "$workspace"
+    aerospace workspace "$workspace" 2>/dev/null
+    return 0
+}
+
+summon_windows() {
+    local id
+    for id in $(aerospace list-windows --monitor all --app-bundle-id "$1" --format '%{window-id}'); do
+        aerospace move-node-to-workspace --window-id "$id" "$2" 2>/dev/null
+    done
+}
+
+# Toggle a Ghostty window titled TITLE running COMMAND, which the AeroSpace
+# config floats: hide it if focused, else bring it to this workspace, or
+# launch it. `open -n` gives it a Ghostty process of its own, so hiding
+# that process leaves the other terminal windows alone (Adam, 2026-12-07).
+scratch() {
+    [ $# -ge 2 ] || die "scratch: need a title and a command"
+    local title=$1 id pid
+    shift
+    read -r id pid <<<"$(aerospace list-windows --all --format '%{window-id}|%{app-pid}|%{app-bundle-id}|%{window-title}' |
+        awk -F'|' -v t="$title" '$3 == "com.mitchellh.ghostty" && $4 == t { print $1, $2; exit }')"
+    if [ -z "$id" ]; then
+        open -na Ghostty --args --title="$title" -e "$@" || die "could not launch $title"
+    elif [ "$id" = "$(aerospace list-windows --focused --format '%{window-id}' 2>/dev/null)" ]; then
+        hide_app com.mitchellh.ghostty "$pid" back
+    else
+        # Focusing a hidden app's window shows it again.
+        aerospace move-node-to-workspace --window-id "$id" "$(aerospace list-workspaces --focused)"
+        aerospace focus --window-id "$id"
+    fi
 }
 
 cycle() {
@@ -482,7 +547,7 @@ windows() {
 }
 
 case ${1:-} in
-    cycle|tab|emacs|outlook|teams|windows|hide|sticky|blank)
+    cycle|tab|emacs|outlook|teams|windows|hide|summon|scratch|sticky|blank)
         cmd=$1
         shift
         "$cmd" "$@"
