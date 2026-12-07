@@ -658,7 +658,9 @@ Stubs and gaps, all unchecked on the Mac:
   source, not tested).
 - New windows go to the Linux workspace by app (`on-window-detected`).
   Chrome has no rule: its windows stay on the workspace they are opened
-  from (Adam, 2026-12-04).
+  from (Adam, 2026-12-04). That matches Linux, where Chrome on the primary
+  monitor keeps its workspace (only `personal` and Panther windows go to
+  5) and Chrome on a secondary monitor is sticky.
 - **Sticky windows**: not supported ([#2][as-2]). What Linux keeps sticky
   on the secondary monitor lives on workspace `S` instead.
 - **Pop-ups**: System Settings floats. AeroSpace cannot centre or size a
