@@ -3,10 +3,7 @@
 # org.adamspiers.borders launch agent, and dark-scripter runs it through
 # ~/.config/dark-scripter/borders whenever the appearance changes; either
 # way the call below configures the running instance.  Absolute path because
-# launchd's PATH lacks ~/.local/bin.
-if [ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" = Dark ]; then
-    color=0xffffffff width=5.0  # white
-else
-    color="glow(0xffff9500)" width=7.0  # Apple's systemOrange; glow and width stand out from the wallpaper
-fi
-exec "$HOME/.local/bin/borders" active_color="$color" width=$width
+# launchd's PATH lacks ~/.local/bin.  The same colour suits light and dark:
+# Apple's systemOrange with a glow, wide enough to stand out from the
+# wallpaper.
+exec "$HOME/.local/bin/borders" active_color="glow(0xffff9500)" width=7.0
