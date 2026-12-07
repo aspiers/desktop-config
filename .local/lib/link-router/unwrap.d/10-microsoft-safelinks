@@ -1,0 +1,13 @@
+# Sourced by bin/link-router; see inner_url() there.
+#
+# Microsoft Safe Links, which Teams and Outlook put around every link.
+
+case $(url_host "$1") in
+    *.safelinks.protection.outlook.com | statics.teams.cdn.office.net | \
+        teams.public.onecdn.static.microsoft)
+        set -- "$(url_param "$1" url || echo "$1")" ;;
+    *.safelink.emails.azure.net)
+        set -- "$(url_param "$1" destination || echo "$1")" ;;
+esac
+
+return 1  # Carry on with the other hooks

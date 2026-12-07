@@ -1,0 +1,10 @@
+# Sourced by bin/link-router; see inner_url() there.
+#
+# Slack's redirector, e.g. https://slack-redir.net/link?url=https%3A%2F%2F...
+
+case $(url_host "$1") in
+    slack-redir.net)
+        set -- "$(url_param "$1" url || echo "$1")" ;;
+esac
+
+return 1  # Carry on with the other hooks
