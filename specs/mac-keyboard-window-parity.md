@@ -756,6 +756,17 @@ still work inside the mode. Command syntax checked against AeroSpace's
 [command reference][aerospace-commands] and its
 [`resize` man page source][aerospace-resize]; nothing has run on a Mac.
 
+**Mouse** (3.2): Option+drag moves a window and Option+right-drag resizes
+it, through Easy Move+Resize, since AeroSpace has no mouse bindings and
+cannot move or resize floating windows (Adam, 2026-12-07; works). It is
+built from source and signed with Adam's own certificate (build commands
+in mr-config's `easy-move-resize` entry), and
+`Library/LaunchAgents/org.adamspiers.easy-move-resize.plist` starts it at
+login with Option as its only modifier. Its permission is granted in
+System Settings → Privacy & Security → Device Control and Data Access,
+macOS 27's name for the Accessibility pane. With Option as the modifier it
+swallows every Option-click.
+
 [aerospace-resize]: https://github.com/nikitabobko/AeroSpace/blob/main/docs/aerospace-resize.adoc
 [as-9]: https://github.com/nikitabobko/AeroSpace/issues/9
 
