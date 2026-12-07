@@ -29,8 +29,9 @@
 
 set -u
 
-# Karabiner runs shell_command without Homebrew on PATH.
-PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+# Karabiner runs shell_command without Homebrew or ~/.local/bin (where the
+# self-built aerospace CLI lives) on PATH.
+PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 CHROME=${MAC_JUMP_CHROME:-Google Chrome}
 # Named sites for `tab --site`: lines of NAME OPEN_URL URL_REGEX.  Kept
 # outside this public repository, as they name the sites in use.

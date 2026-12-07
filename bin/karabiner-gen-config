@@ -45,7 +45,8 @@ Json = dict[str, Any]
 REPO = Path(__file__).resolve().parent.parent
 OUTPUT = REPO / ".config/karabiner/karabiner.json"
 
-AEROSPACE = "/opt/homebrew/bin/aerospace"
+# Built from source (the aspiers/AeroSpace fork), not the Homebrew cask.
+AEROSPACE = "~/.local/bin/aerospace"
 JUMP = "~/bin/mac-jump"
 
 # Bundle IDs are the vendors' published CFBundleIdentifier values, not

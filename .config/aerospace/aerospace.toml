@@ -35,6 +35,14 @@ persistent-workspaces = ['1', '2', '3', '4', '5', 'S']
 default-root-container-layout = 'tiles'
 default-root-container-orientation = 'auto'
 
+# A lone tiled window is narrowed to 16:9 and centred, so it isn't
+# stretched across the ultrawide. Screens narrower than 16:9, like the
+# laptop's, are unaffected. Only in the self-built AeroSpace carrying
+# https://github.com/nikitabobko/AeroSpace/pull/2093 (the aspiers fork).
+single-window-aspect-ratio = '16:9'
+# Leave accordions full width: only lone windows are the problem.
+apply-aspect-to-accordion = 'none'
+
 [gaps]
 inner.horizontal = 10
 inner.vertical = 10
