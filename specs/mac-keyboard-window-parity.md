@@ -320,7 +320,7 @@ the Linux target, bound where that app is installed.
 | Thumb+Left / Right / Up / Down | Focus the window in that direction |
 | Thumb+Shift+arrows or `h` `j` `k` `l` | Move window 10 px (with Alt: 50 px) |
 | Thumb+`/` | Cycle windows on this monitor and workspace (Shift: reverse; Ctrl: include minimised) |
-| Thumb+Alt+Return | Window switcher (search by title) |
+| Thumb+Alt+Return | Window switcher (search by title), every window on every workspace, minimised ones included, sorted by the workspace in the first column. macOS: minimised windows come last, marked `min`, since AeroSpace forgets their workspace (Adam, 2026-12-07) |
 | Thumb+`1` .. `6` | Go to workspace 1 to 6 |
 | Thumb+`,` / `.` | Previous / next workspace |
 | Thumb+Alt+`1` .. `6` | Take window to workspace 1 to 6 |
@@ -330,7 +330,7 @@ the Linux target, bound where that app is installed.
 | Thumb+Alt+Shift+`1` / `2` / `3` | Move window to monitor 1 / 2 / 3 |
 | Thumb+Space | Raise |
 | Thumb+`l` | Lower |
-| Thumb+`i` / Thumb+Ctrl+`i` | Minimise / restore |
+| Thumb+`i` / Thumb+Ctrl+`i` | Minimise / restore the next minimised window on this workspace and the monitor under the mouse. macOS: on that monitor, onto this workspace, as AeroSpace forgets a minimised window's workspace (Adam, 2026-12-07) |
 | Thumb+Ctrl+Shift+`m` | Maximise (Shift+`m`: vertically; Ctrl+`m`: horizontally) |
 | Thumb+Shift+`s` | Make window sticky (on all workspaces). macOS: toggles the window onto workspace S, pinned to the secondary monitor, and back to where it came from, since AeroSpace has no sticky windows (Adam, 2026-11-17) |
 | Thumb+`q` / Thumb+Ctrl+`q` | Close / kill window |
@@ -643,7 +643,7 @@ Stubs and gaps, all unchecked on the Mac:
   (clear notifications), Thumb+Alt+Shift+`/` (binding search),
   Thumb+Ctrl+`8` (dictation), Orca's `Ctrl+Alt+o` token picker (uses
   rofi), and pointer control (3.4, needs IT approval).
-- Raise, Thumb+`l` (lower), Thumb+Ctrl+`i` (restore), Thumb+Shift+`s`
+- Raise, Thumb+`l` (lower), Thumb+Shift+`s`
   (sticky) and most of the reorganise mode's number presets have no
   AeroSpace equivalent. The tiling operations that replace them are in
   5.7.
@@ -713,6 +713,7 @@ toggle floating?"), so it is the first candidate to revisit.
 | Thumb+Space | Raise | **`layout floating tiling`**: float or tile the window. Thumb+Return does the same, for keyboards whose Thumb key is Space (Preonic, Atreus; Adam, 2026-11-30) |
 | Thumb+Ctrl+`m` | Maximise (Linux: Thumb+Ctrl+Shift+`m`; AeroSpace has no horizontal-only maximise to keep on Thumb+Ctrl+`m`; Adam, 2026-11-16) | `fullscreen` toggle |
 | Thumb+`i` | Minimise | `macos-native-minimize` |
+| Thumb+Ctrl+`i` | Restore minimised | `mac-jump unminimise`, through System Events, as AeroSpace cannot list or restore minimised windows ([#18][as-18]) |
 | Thumb+`q` / Thumb+Ctrl+`q` | Close / kill | `close` / `close --quit-if-last-window` |
 | Thumb+`1` .. `6`, Thumb+`,` / `.` | Workspaces | `workspace <n>`, `workspace prev` / `next` |
 | Thumb+Alt+`1` .. `6`, Thumb+Alt+`,` / `.` | Take window to workspace | `move-node-to-workspace <n>` / `prev` / `next` |
@@ -721,7 +722,7 @@ toggle floating?"), so it is the first candidate to revisit.
 | Thumb+`r` | Reorganise mode | Karabiner variable `reorganise` (below) |
 | Thumb+Ctrl+`p` | Pass-through mode | Thumb layer off until `q` (Karabiner variable) |
 
-Unbound on the Mac: Thumb+`l` (lower), Thumb+Ctrl+`i` (restore minimised),
+Unbound on the Mac: Thumb+`l` (lower),
 Thumb+Shift+`m` / Thumb+Ctrl+`m` (maximise one way), Thumb+Shift+`s`
 (sticky).
 

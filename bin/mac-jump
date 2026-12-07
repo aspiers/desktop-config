@@ -13,6 +13,7 @@
 #   mac-jump outlook mail|calendar
 #   mac-jump teams chat|planner|activity|meeting
 #   mac-jump windows
+#   mac-jump unminimise
 #   mac-jump hide [--back] BUNDLE_ID
 #   mac-jump summon BUNDLE_ID
 #   mac-jump scratch TITLE COMMAND [ARG...]
@@ -541,13 +542,88 @@ teams() {
     esac
 }
 
-# Thumb+Alt+Return: pick any window by app and title.
+# Minimised windows, which AeroSpace treats as closed and never lists
+# (https://github.com/nikitabobko/AeroSpace/issues/18), as "PID<TAB>INDEX
+# <TAB>APP<TAB>TITLE" lines, only those last shown on the named screen if
+# one is given. Needs System Events' Accessibility access.
+read -r -d '' MINIMISED_JXA <<'EOF'
+function run([screenName]) {
+    ObjC.import('AppKit');
+    const screens = ObjC.unwrap($.NSScreen.screens);
+    const screen = screens.find(s => ObjC.unwrap(s.localizedName) === screenName);
+    // Accessibility positions run down from the top of the first screen,
+    // AppKit frames up from its bottom.
+    const top = screens[0].frame.size.height;
+    const onScreen = ([x, y]) => {
+        if (!screen) return true;
+        const f = screen.frame, cy = top - y - 1;
+        return x + 1 >= f.origin.x && x + 1 < f.origin.x + f.size.width &&
+            cy >= f.origin.y && cy < f.origin.y + f.size.height;
+    };
+    const se = Application('System Events');
+    const out = [];
+    for (const proc of se.processes.whose({ backgroundOnly: false })()) {
+        let wins;
+        try { wins = proc.windows(); } catch (e) { continue; }
+        wins.forEach((w, i) => {
+            try {
+                if (w.attributes.byName('AXMinimized').value() && onScreen(w.position())) {
+                    out.push([proc.unixId(), i + 1, proc.name(), w.name() || ''].join('\t'));
+                }
+            } catch (e) {}
+        });
+    }
+    return out.join('\n');
+}
+EOF
+
+# Unminimise window INDEX of process PID and bring it to the front.
+read -r -d '' RESTORE_JXA <<'EOF'
+function run([pid, index]) {
+    const proc = Application('System Events').processes.whose({ unixId: Number(pid) })[0];
+    proc.windows[Number(index) - 1].attributes.byName('AXMinimized').value = false;
+    proc.frontmost = true;
+}
+EOF
+
+# Thumb+Alt+Return: pick any window, minimised ones included, from a list
+# sorted by workspace, as rofi's window mode does on Linux (Adam,
+# 2026-12-07). Rows are "WORKSPACE|ID|APP|TITLE"; minimised windows have
+# workspace "min" and ID "PID:INDEX", and come last.
 windows() {
-    local list index
-    list=$(aerospace list-windows --all --format '%{window-id} | %{app-name} | %{window-title}')
+    local list index row
+    list=$({
+        aerospace list-windows --all --format '%{workspace}|%{window-id}|%{app-name}|%{window-title}' | sort -s -t'|' -k1,1
+        osascript -l JavaScript -e "$MINIMISED_JXA" 2>/dev/null | awk -F'\t' 'NF { print "min|" $1 ":" $2 "|" $3 "|" $4 }'
+    })
     [ -n "$list" ] || return 0
-    index=$(printf '%s\n' "$list" | sed 's/^[0-9]* | //' | pick Window) || return 0
-    aerospace focus --window-id "$(printf '%s\n' "$list" | sed -n "$((index + 1))s/ .*//p")"
+    index=$(printf '%s\n' "$list" | window_rows | pick Window) || return 0
+    row=$(printf '%s\n' "$list" | sed -n "$((index + 1))p" | cut -d'|' -f1,2)
+    case $row in
+        min\|*)
+            row=${row#min|}
+            osascript -l JavaScript -e "$RESTORE_JXA" "${row%%:*}" "${row##*:}" >/dev/null ||
+                die "windows: could not restore window $row"
+            ;;
+        *) aerospace focus --window-id "${row#*|}" ;;
+    esac
+}
+
+# Thumb+Ctrl+i: restore a minimised window last shown on the monitor under
+# the mouse, as Fluxbox does (Adam, 2026-12-07). Fluxbox also limits it to
+# the current workspace, but AeroSpace forgets a minimised window's
+# workspace; it comes back on the current one.
+unminimise() {
+    local line
+    line=$(osascript -l JavaScript -e "$MINIMISED_JXA" "$(aerospace list-monitors --mouse --format '%{monitor-name}')" 2>/dev/null | head -1)
+    [ -n "$line" ] || return 0
+    osascript -l JavaScript -e "$RESTORE_JXA" "$(printf '%s' "$line" | cut -f1)" "$(printf '%s' "$line" | cut -f2)" >/dev/null ||
+        die "unminimise: could not restore $line"
+}
+
+# The picker's text for each "WORKSPACE|ID|APP|TITLE" row.
+window_rows() {
+    awk -F'|' '{ title = $0; sub(/^([^|]*\|){3}/, "", title); printf "%-4s %-20s %s\n", $1, $3, title }'
 }
 
 # Resize the focused window. AeroSpace's resize refuses floating windows
@@ -568,7 +644,7 @@ resize() {
 }
 
 case ${1:-} in
-    cycle|tab|emacs|outlook|teams|windows|hide|summon|scratch|sticky|blank|resize)
+    cycle|tab|emacs|outlook|teams|windows|hide|summon|scratch|unminimise|sticky|blank|resize)
         cmd=$1
         shift
         "$cmd" "$@"
