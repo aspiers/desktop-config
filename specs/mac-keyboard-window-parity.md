@@ -360,8 +360,9 @@ Source: `.fluxbox/layouts/` (one file per monitor setup, rules in
 - **Workspace 4**: communication: Slack, Telegram, Discord, Beeper, Zulip.
 - **Workspace 5**: personal browser window.
 - **Workspace 6**: a scratch area for monitoring (`btop` and friends),
-  Kraken and Chrysalis, as Fluxbox has no scratchpad. Not carried over to
-  the Mac (Adam, 2026-12-07): see 5.4.
+  Kraken and Chrysalis, as Fluxbox has no scratchpad. On the Mac the
+  scratch role moves to 5.4, but workspace 6 stays for its other uses
+  (Adam, 2026-12-08).
 - **Secondary monitor**: windows there are sticky, shown on every
   workspace: secondary browser windows, volume and Bluetooth tools,
   monitoring.
@@ -678,8 +679,9 @@ Stubs and gaps, all unchecked on the Mac:
   window titled `btop` (`mac-jump scratch`), in a Ghostty process of its
   own, so hiding it leaves other terminals showing. Putting either away
   returns focus to the previously focused window, however it was focused
-  (`aerospace focus-back-and-forth`). Workspace 6 is no longer
-  persistent, and no app is sent there.
+  (`aerospace focus-back-and-forth`). Workspace 6 stays persistent, as
+  it is not just for scratch windows (Adam, 2026-12-08), but no app is
+  sent there.
 - **Sticky windows**: not supported ([#2][as-2]). What Linux keeps sticky
   on the secondary monitor lives on workspace `S` instead.
 - **Pop-ups**: System Settings, Activity Monitor and the `btop` window

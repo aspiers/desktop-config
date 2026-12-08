@@ -25,12 +25,12 @@ after-startup-command = [
     'exec-and-forget /opt/homebrew/bin/borders active_color=0xffe1e3e4 inactive_color=0xff494d64 width=5.0',
 ]
 
-# Workspaces 1-5 mirror the Linux ones; S holds what Linux keeps sticky
+# Workspaces 1-6 mirror the Linux ones; S holds what Linux keeps sticky
 # on the secondary monitor, since AeroSpace has no sticky windows
 # (https://github.com/nikitabobko/AeroSpace/issues/2). Linux's workspace 6
-# was a scratch area; here, scratch apps are hidden and shown on the
-# current workspace instead (spec 5.4).
-persistent-workspaces = ['1', '2', '3', '4', '5', 'S']
+# was partly a scratch area; here, scratch apps are hidden and shown on
+# the current workspace instead (spec 5.4), but 6 stays for its other uses.
+persistent-workspaces = ['1', '2', '3', '4', '5', '6', 'S']
 
 default-root-container-layout = 'tiles'
 default-root-container-orientation = 'auto'
