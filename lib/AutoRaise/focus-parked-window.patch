@@ -1,0 +1,52 @@
+--- AutoRaise.mm.orig
++++ AutoRaise.mm
+@@ -148,6 +148,9 @@
+ static bool invertIgnoreApps = false;
+ static bool spaceHasChanged = false;
+ static bool appWasActivated = false;
++// When an app was last activated, by anyone: see the parked window check in onTick
++static CFAbsoluteTime lastActivationTime = 0;
++#define ACTIVATION_GRACE_S 1.0
+ static bool altTaskSwitcher = false;
+ static bool warpMouse = false;
+ static bool warpOnlyAcrossScreens = false;
+@@ -724,6 +727,11 @@
+             selector: @selector(spaceChanged:)
+             name: NSWorkspaceActiveSpaceDidChangeNotification
+             object: nil];
++        [center
++            addObserver: self
++            selector: @selector(anyAppActivated:)
++            name: NSWorkspaceDidActivateApplicationNotification
++            object: nil];
+         if (warpMouse) {
+             [center
+                 addObserver: self
+@@ -738,6 +746,10 @@
+
+ - (void)dealloc {
+     [[[NSWorkspace sharedWorkspace] notificationCenter] removeObserver: self];
++}
++
++- (void)anyAppActivated:(NSNotification *)notification {
++    lastActivationTime = CFAbsoluteTimeGetCurrent();
+ }
+
+ - (void)spaceChanged:(NSNotification *)notification {
+@@ -1255,6 +1267,16 @@
+                         if (verbose) { logWindowTitle(@"Focused window", _focusedWindow); }
+                         _AXUIElementGetWindow(_focusedWindow, &focusedWindow_id);
+                         needs_raise = mouseWindow_id != focusedWindow_id;
++                        // A tiling window manager parks the windows of hidden workspaces
++                        // offscreen. When an app is activated on one of them, say a link
++                        // opening in a browser there, the manager is about to show that
++                        // workspace; focusing the window under the mouse meanwhile would
++                        // undo the switch.
++                        if (needs_raise && !findScreenByWindow(_focusedWindow) &&
++                            CFAbsoluteTimeGetCurrent() - lastActivationTime < ACTIVATION_GRACE_S) {
++                            needs_raise = false;
++                            if (verbose) { NSLog(@"Excluding just activated offscreen window"); }
++                        }
+                         if (needs_raise && requireScreenChange &&
+                             findScreenByWindow(_focusedWindow) == findScreen(mousePoint)) {
+                             needs_raise = false;
