@@ -560,6 +560,8 @@ def reorganise_rule() -> Json:
         "0": "flatten-workspace-tree",
     }.items():
         m += manipulators(typed, aerospace(args), conditions=mode)
+    # Swap the two monitors' windows (Adam, 2026-12-09).
+    m += manipulators("s", jump("swap"), conditions=mode)
     m += manipulators("2", aerospace("layout --root h_tiles"), "shift", mode)
     m += manipulators("semicolon", aerospace("layout --root v_tiles"), "shift", mode)
     return rule("Reorganise mode: q, Escape or Space leaves it", m)

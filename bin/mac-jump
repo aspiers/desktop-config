@@ -20,6 +20,7 @@
 #   mac-jump sticky
 #   mac-jump blank
 #   mac-jump resize width|height [+|-]PIXELS
+#   mac-jump swap
 #
 # Simple focus-or-launch needs no helper: the Karabiner rules run
 # `open -b BUNDLE_ID` directly, and toggles send Cmd+H when the app is
@@ -638,6 +639,27 @@ RESIZE_JXA='function run([dimension, delta]) {
     window.size = size;
 }'
 
+# Reorganise mode's s: swap every window between the visible workspaces
+# of the two monitors. AeroSpace has no such command, and the config
+# pins workspaces to monitors, so the windows move, not the workspaces.
+# Focus stays with the focused window, now on the other monitor.
+swap() {
+    local first second focused id
+    [ "$(aerospace list-monitors --count)" -eq 2 ] || die "swap: needs exactly two monitors"
+    first=$(aerospace list-workspaces --monitor 1 --visible)
+    second=$(aerospace list-workspaces --monitor 2 --visible)
+    focused=$(aerospace list-windows --focused --format '%{window-id}' 2>/dev/null)
+    # Both lists before moving anything, or the second would hold the first's windows.
+    set -- $(aerospace list-windows --workspace "$first" --format '%{window-id}') \
+        -- $(aerospace list-windows --workspace "$second" --format '%{window-id}')
+    local target=$second
+    for id; do
+        if [ "$id" = -- ]; then target=$first; continue; fi
+        aerospace move-node-to-workspace --window-id "$id" "$target"
+    done
+    [ -z "$focused" ] || aerospace focus --window-id "$focused"
+}
+
 resize() {
     [ $# -eq 2 ] || die "resize: need width or height, and a signed number"
     aerospace resize "$1" "$2" 2>/dev/null && return
@@ -645,7 +667,7 @@ resize() {
 }
 
 case ${1:-} in
-    cycle|tab|emacs|outlook|teams|windows|hide|summon|scratch|unminimise|sticky|blank|resize)
+    cycle|tab|emacs|outlook|teams|windows|hide|summon|scratch|unminimise|sticky|blank|resize|swap)
         cmd=$1
         shift
         "$cmd" "$@"

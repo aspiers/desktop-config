@@ -742,6 +742,7 @@ Thumb+Shift+`m` / Thumb+Ctrl+`m` (maximise one way), Thumb+Shift+`s`
 | **`a`** | (none) | `layout accordion horizontal vertical`: accordion, or flip orientation |
 | **`f`** | (none) | `layout floating tiling`: float or tile the window |
 | **`b`** | (none) | `balance-sizes` |
+| **`s`** | (none) | `mac-jump swap`: swap every window between the two monitors' visible workspaces; does nothing unless exactly two are connected (Adam, 2026-12-09) |
 | `0` | Two columns, left | **`flatten-workspace-tree`**: reset the workspace |
 | Shift+`2` | Two columns | `layout --root h_tiles` |
 | Shift+`;` | Two rows | `layout --root v_tiles` |
