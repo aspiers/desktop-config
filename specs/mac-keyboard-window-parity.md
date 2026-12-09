@@ -408,7 +408,7 @@ than shown, and it cannot do Neru's hints.
 | --- | --- |
 | Thumb+`[` / `]` / `0` | Volume down / up / mute |
 | Thumb+Ctrl+`[` / `]` | Brightness down / up (Adam, 2026-11-14: Ctrl, not Shift) |
-| Thumb+Ctrl+`s` / `w` | Screenshot of a region / window |
+| Thumb+Ctrl+`s` / `w` | Screenshot of a region / window, to the clipboard (Adam, 2026-12-09) |
 | Thumb+Ctrl+Space | App launcher |
 | Thumb+Ctrl+Alt+Shift+`l` | Lock screen (`xflock4`; Shift was first left out here, Adam, 2026-11-16) |
 | Thumb+Ctrl+Alt+`b` | Blank the screens (`blank-all-screens`). macOS: a black window on every screen until a key or the mouse (`lib/mac-blank`), since switching the displays off locks the work Mac, whose password-on-display-off setting is fixed by IT (Adam, 2026-11-18) |

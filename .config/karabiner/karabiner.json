@@ -5567,6 +5567,7 @@
                                         "key_code": "4",
                                         "modifiers": [
                                             "command",
+                                            "control",
                                             "shift"
                                         ]
                                     }
@@ -5602,6 +5603,7 @@
                                         "key_code": "4",
                                         "modifiers": [
                                             "command",
+                                            "control",
                                             "shift"
                                         ]
                                     }
@@ -5637,6 +5639,7 @@
                                         "key_code": "4",
                                         "modifiers": [
                                             "command",
+                                            "control",
                                             "shift"
                                         ]
                                     }
@@ -5672,6 +5675,7 @@
                                         "key_code": "4",
                                         "modifiers": [
                                             "command",
+                                            "control",
                                             "shift"
                                         ]
                                     }
@@ -5704,7 +5708,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "screencapture -iWo \"$HOME/Desktop/Screenshot $(date '+%F at %H.%M.%S').png\""
+                                        "shell_command": "screencapture -icWo"
                                     }
                                 ],
                                 "conditions": [
@@ -5735,7 +5739,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "screencapture -iWo \"$HOME/Desktop/Screenshot $(date '+%F at %H.%M.%S').png\""
+                                        "shell_command": "screencapture -icWo"
                                     }
                                 ],
                                 "conditions": [
@@ -5766,7 +5770,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "screencapture -iWo \"$HOME/Desktop/Screenshot $(date '+%F at %H.%M.%S').png\""
+                                        "shell_command": "screencapture -icWo"
                                     }
                                 ],
                                 "conditions": [
@@ -5797,7 +5801,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "screencapture -iWo \"$HOME/Desktop/Screenshot $(date '+%F at %H.%M.%S').png\""
+                                        "shell_command": "screencapture -icWo"
                                     }
                                 ],
                                 "conditions": [
