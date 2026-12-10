@@ -462,6 +462,9 @@ Control Mod4 z :MacroCmd {NextWindow (Title=Zoom Meeting|Personal Meeting|://.*\
 Mod4 bracketright :MacroCmd {Exec wpvol set 2%+} {Delay {Exec wpvol unmute} 10000}
 Mod4 bracketleft :Exec wpvol set 2%-
 Mod4 0 :Exec wpvol toggle
+# The monitor's own hardware volume over DDC/CI, rather than PipeWire's.
+Mod4 Shift bracketright :Exec wpvol monitor 2%+
+Mod4 Shift bracketleft :Exec wpvol monitor 2%-
 
 # Push-to-record/playback: start recording on key press, then run stop on key release.
 Control Mod4 8 :MacroCmd {Exec ~/bin/push-to-record-playback start} {Exec ~/.GIT/adamspiers.org/desktop-config/bin/run-on-key-release 17 -- ~/bin/push-to-record-playback stop}

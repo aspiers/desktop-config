@@ -316,6 +316,9 @@ bindsym $mod+Control+7 exec --no-startup-id switch-emacs-eval ~/lib/emacs/shortc
 bindsym $mod+bracketright exec --no-startup-id wpvol set 2%+ && wpvol unmute
 bindsym $mod+bracketleft exec --no-startup-id wpvol set 2%-
 bindsym $mod+0 exec --no-startup-id wpvol toggle
+# The monitor's own hardware volume over DDC/CI, rather than PipeWire's.
+bindsym $mod+Shift+bracketright exec --no-startup-id wpvol monitor 2%+
+bindsym $mod+Shift+bracketleft exec --no-startup-id wpvol monitor 2%-
 bindsym $mod+Shift+bracketleft exec --no-startup-id brightnessctl set 5%-
 bindsym $mod+Shift+bracketright exec --no-startup-id brightnessctl set +5%
 bindsym $mod+Control+bracketleft exec --no-startup-id brightnessctl set 5%-
