@@ -362,7 +362,7 @@ def test_persistent_process_units_and_finalizer_have_separate_ownership() -> Non
     assert "setup-monitor" not in finalizer
     assert "Type=exec" in applet
     assert "ExecStart=/usr/bin/nm-applet --indicator" in applet
-    assert "PartOf=fluxbox-session.target" in applet
+    assert "PartOf=desktop-session.target" in applet
     assert "KillMode=control-group" in applet
     assert "Type=oneshot" in diagnostics
     assert "TimeoutStartSec=45s" in diagnostics

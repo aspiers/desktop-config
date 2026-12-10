@@ -157,7 +157,7 @@ def _run_entry_point_dry_run(python: Path) -> tuple[int, str]:
     return completed.returncode, completed.stderr or completed.stdout
 
 
-INSTALL_TARGET = "fluxbox-session.target"
+INSTALL_TARGET = "desktop-session.target"
 
 # Every unit whose login start-up this module may suppress. The controller's
 # own unit belongs here as well as the ones it displaces: rollback has to stop

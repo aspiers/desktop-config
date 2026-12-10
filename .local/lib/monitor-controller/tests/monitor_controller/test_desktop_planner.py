@@ -118,11 +118,11 @@ def _case(
 ) -> tuple[FilesystemDesktopPlanningInputSource, RequestPlan]:
     observation_key = ObservationKey(f"real-{layout}")
     if external is None:
-        connected = ("eDP",)
+        connected = ("eDP-1",)
         external_outputs: tuple[str, ...] = ()
         screens = (
             DisplayScreenSnapshot(
-                output="eDP",
+                output="eDP-1",
                 width=2880,
                 height=1920,
                 x=0,
@@ -132,15 +132,15 @@ def _case(
                 primary=True,
             ),
         )
-        mapping = (OutputMapping("eDP", "eDP"),)
+        mapping = (OutputMapping("eDP-1", "eDP-1"),)
     else:
         assert external_size is not None
         width, height, width_mm, height_mm = external_size
-        connected = tuple(sorted((external, "eDP")))
+        connected = tuple(sorted((external, "eDP-1")))
         external_outputs = (external,)
         screens = (
             DisplayScreenSnapshot(
-                output="eDP",
+                output="eDP-1",
                 width=2880,
                 height=1920,
                 x=0,
@@ -162,7 +162,7 @@ def _case(
         )
         mapping = tuple(
             sorted(
-                (OutputMapping(external, external), OutputMapping("eDP", "eDP")),
+                (OutputMapping(external, external), OutputMapping("eDP-1", "eDP-1")),
                 key=lambda item: (item.saved_output, item.live_output),
             )
         )
@@ -238,7 +238,7 @@ def _celtic() -> tuple[FilesystemDesktopPlanningInputSource, RequestPlan]:
             "celtic",
             None,
             None,
-            "BOE NE135A1M-NY1",
+            "CSW MND508ZB1-1",
             128,
             DpiSource.LAYOUT,
             OverlaySelection.LAYOUT,
@@ -479,14 +479,14 @@ def test_model_identity_fails_closed_when_wildcard_obscures_edid_base() -> None:
 
     with pytest.raises(DesktopPlanningError, match="wildcard obscures"):
         derive_profile_monitor_identity(
-            _profile_with_setup_value("celtic", "eDP", obscured)
+            _profile_with_setup_value("celtic", "eDP-1", obscured)
         )
 
 
 def test_model_identity_rejects_malformed_and_ambiguous_base_descriptors() -> None:
     with pytest.raises(DesktopPlanningError, match="EDID base is malformed"):
         derive_profile_monitor_identity(
-            _profile_with_setup_value("celtic", "eDP", "00" * 128)
+            _profile_with_setup_value("celtic", "eDP-1", "00" * 128)
         )
 
     saved = next(
@@ -504,7 +504,7 @@ def test_model_identity_rejects_malformed_and_ambiguous_base_descriptors() -> No
 
     with pytest.raises(DesktopPlanningError, match="missing or ambiguous"):
         derive_profile_monitor_identity(
-            _profile_with_setup_value("celtic", "eDP", ambiguous)
+            _profile_with_setup_value("celtic", "eDP-1", ambiguous)
         )
 
 
@@ -519,8 +519,8 @@ def test_primary_model_identity_is_bound_to_saved_to_live_mapping() -> None:
     swapped = tuple(
         sorted(
             (
-                OutputMapping("DisplayPort-1", "eDP"),
-                OutputMapping("eDP", "DisplayPort-1"),
+                OutputMapping("DisplayPort-1", "eDP-1"),
+                OutputMapping("eDP-1", "DisplayPort-1"),
             ),
             key=lambda item: (item.saved_output, item.live_output),
         )
@@ -998,7 +998,7 @@ def test_bad_geometry_fails_closed() -> None:
         baseline_inputs.display,
         screens=(
             DisplayScreenSnapshot(
-                output="eDP",
+                output="eDP-1",
                 width=3000,
                 height=2000,
                 x=0,
@@ -1315,7 +1315,7 @@ def test_layout_parser_enforces_file_depth_and_resolved_output_budgets() -> None
             parsed,
             (
                 DisplayScreenSnapshot(
-                    output="eDP",
+                    output="eDP-1",
                     width=1920,
                     height=1080,
                     x=0,
@@ -1611,7 +1611,7 @@ def test_revocation_rejects_cancellation_suppressing_late_publisher(
             "celtic",
             None,
             None,
-            "BOE NE135A1M-NY1",
+            "CSW MND508ZB1-1",
             (2880, 1885, 1584, 1296, 0, 1584, 2880, 942),
         ),
         (
@@ -1671,7 +1671,7 @@ def test_real_celtic_reducer_controller_capture_stage_completion_and_baseline(
         scope=ProfileScope.INTERNAL_ONLY,
         layout=expected_request.input_key.layout,
         mapping=expected_request.input_key.mapping,
-        active_outputs=("eDP",),
+        active_outputs=("eDP-1",),
         configuration_hashes=expected_request.input_key.configuration_hashes,
     )
     boot_id = BootId(UUID(int=91))
@@ -1682,10 +1682,10 @@ def test_real_celtic_reducer_controller_capture_stage_completion_and_baseline(
         physical_token=PhysicalToken("physical-celtic"),
         begin_event_generation=EventGeneration(1),
         end_event_generation=EventGeneration(1),
-        kernel_connected_outputs=("eDP",),
+        kernel_connected_outputs=("eDP-1",),
         kernel_external_outputs=(),
-        x_connected_outputs=("eDP",),
-        x_active_outputs=("eDP",),
+        x_connected_outputs=("eDP-1",),
+        x_active_outputs=("eDP-1",),
         x_external_outputs=(),
         connector_identities=(),
         live_fingerprints=(),

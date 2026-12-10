@@ -1,0 +1,36 @@
+#!/bin/bash
+#
+# Show a Fluxbox menu file, such as ~/.fluxbox/my-menu or
+# ~/.fluxbox/jumpmenu, as a flat rofi list, and run the chosen entry.
+# Submenus become "Submenu / entry".  [include] is skipped: under i3 it
+# would only pull in Fluxbox's own window-manager menu.
+#
+# Lets i3 keep the root and jump menus (docs/i3-proposal.html) with the
+# Fluxbox files as the one source of truth.
+#
+# Usage: rofi-fluxbox-menu MENU-FILE
+
+menu=${1:?usage: rofi-fluxbox-menu MENU-FILE}
+
+# Print "label<TAB>command" for each [exec] entry.
+entries() {
+    gawk '
+        /^[[:space:]]*#/ { next }
+        match($0, /\[begin\][[:space:]]*\(([^)]*)\)/, m) { next }
+        match($0, /\[submenu\][[:space:]]*\(([^)]*)\)/, m) { stack[++depth] = m[1]; next }
+        /\[end\]/ { if (depth) depth--; next }
+        match($0, /\[exec\][[:space:]]*\(([^)]*)\)[[:space:]]*\{(.*)\}/, m) {
+            label = ""
+            for (i = 1; i <= depth; i++) label = label stack[i] " / "
+            print label m[1] "\t" m[2]
+        }
+    ' "$1"
+}
+
+title=$(sed -n 's/.*\[begin\][[:space:]]*(\([^)]*\)).*/\1/p' "$menu" | head -1)
+chosen=$(entries "$menu" | rofi-themed -dmenu -i -p "${title:-menu}" \
+    -display-columns 1 -display-column-separator '\t') || exit 0
+cmd=${chosen#*$'\t'}
+[[ -n $cmd && $cmd != "$chosen" ]] || exit 0
+# Fluxbox runs menu commands through the shell, so do the same, detached.
+setsid sh -c "$cmd" </dev/null >/dev/null 2>&1 &

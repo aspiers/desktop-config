@@ -7,6 +7,10 @@
 
 me=$(basename "$0")
 
+# Under i3, which sets I3SOCK for what it starts, i3-jump takes the same
+# options, so the rofi menus that call this keep working there.
+[ -n "${I3SOCK:-}" ] && exec i3-jump cycle "$@"
+
 CONFIG_DIR="$HOME/.config/fluxbox-focus-or-launch"
 DESKTOP_FILE="$CONFIG_DIR/previous-desktop.txt"
 

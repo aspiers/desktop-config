@@ -25,7 +25,24 @@ cleanup_unrecorded_fluxbox_unit() {
     fi
 }
 
-if pgrep xfwm4; then
+# DESKTOP_WM comes from the login screen's session choice; see
+# system/usr/local/share/xsessions/xfce-i3.desktop. Fluxbox is the default.
+if [ "${DESKTOP_WM:-fluxbox}" = i3 ]; then
+    if pgrep -x xfwm4; then
+        echo "Found xfwm4; replacing with i3"
+        # A transient unit with KillMode=process, for the reasons given for
+        # Fluxbox below. --replace takes the WM selection from xfwm4, which
+        # then exits, so if i3 fails to start xfwm4 is still there.
+        if ! systemd-run --user --unit="i3-$(date +%s%N)$$" \
+            -p StandardOutput=journal -p StandardError=journal \
+            -p KillMode=process \
+            i3 --replace; then
+            echo >&2 "Failed to start desktop i3 unit"
+            exit 1
+        fi
+        ( exec 8>&-; xfdesktop -Q ) &
+    fi
+elif pgrep xfwm4; then
     echo "Found xfwm4; trying to replace with fluxbox"
     if pkill xfwm4; then
         # Transient service, NOT --scope: the systemd --user manager
@@ -92,21 +109,21 @@ session_id=$XDG_SESSION_ID
 
 # Raise graphical-session.target, which is RefuseManualStart=yes and so
 # can only be activated via a per-session target that BindsTo= it. Desktop
-# environments ship their own; Fluxbox has none. Register this script's exact
+# environments ship their own; Fluxbox and i3 have none. Register this script's exact
 # logind session only after 00-systemd-user-env has validated and published
 # DISPLAY and XDG_SESSION_ID; a user-global show-user fallback could bind the
 # wrong concurrent session.
 #
-# The supervised watcher reference-counts registered Fluxbox sessions and
-# stops fluxbox-session.target after the last one closes. Its flock serializes
-# teardown with concurrent registration, and routine Fluxbox WM restarts are
+# The supervised watcher reference-counts registered logind sessions and
+# stops desktop-session.target after the last one closes. Its flock serializes
+# teardown with concurrent registration, and routine WM restarts are
 # deliberately outside this lifecycle.
-lifetime_unit=fluxbox-session-lifetime@watch.service
+lifetime_unit=desktop-session-lifetime@watch.service
 if ! systemctl --user start "$lifetime_unit"; then
     echo >&2 "Failed to start $lifetime_unit"
     exit 1
 fi
-if ! ~/bin/fluxbox-session-lifetime register "$session_id"; then
-    echo >&2 "Failed to register Fluxbox logind session $session_id"
+if ! ~/bin/desktop-session-lifetime register "$session_id"; then
+    echo >&2 "Failed to register desktop logind session $session_id"
     exit 1
 fi

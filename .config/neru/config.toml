@@ -12,7 +12,7 @@
 # its docs list them.
 
 [hotkeys]
-# fievel holds F19 while E+R is held.  Tap u/i/j/k to drill into quadrants;
+# fievel holds F19 while C+V is held.  Tap u/i/j/k to drill into quadrants;
 # releasing the chord moves the pointer to the chosen cell and closes the
 # grid.  --hold comes from the local feat/mode-hold branch, proposed
 # upstream; a Neru build without it rejects this file.
@@ -36,7 +36,7 @@ font_size = 24
 "Shift+P" = "action move_monitor --previous"
 
 [recursive_grid]
-# Quadrants on the right hand while the left holds E+R.
+# Quadrants on the right hand while the left holds C+V.
 grid_cols = 2
 grid_rows = 2
 keys = "uijk"

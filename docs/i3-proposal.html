@@ -1,0 +1,306 @@
+<title>i3 reboot proposal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a proposal to read and decide on
+   IDEA the parity spec's own tables, carried one platform further
+   PICTURE two monitors: external flips 1-6 while the laptop holds S
+   COLOUR ice ground, ink, hot pink for what matters
+   TYPE Space Grotesk + Inter, JetBrains Mono for config
+   LAYOUT verdict + figures left, monitor picture right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#eef8fb,#06222e);--ice:light-dark(#dff1f7,#0c3242);--ink:light-dark(#06222e,#e4f3f8);--mute:light-dark(#3f5e6a,#9cc0cc);--rule:light-dark(#b9d9e4,#1d4a5c);--pink:#ff2e7e;--pinkink:light-dark(#c8135c,#ff6fa3);--card:light-dark(#ffffff,#0a2b39)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--ice)}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(32px,4.4vw,50px)}
+h2{font-size:clamp(24px,2.6vw,32px);margin-top:.2em}
+h3{font-size:19px;margin-top:1.2em}
+p{margin:.5em 0 .9em;max-width:70ch}
+.lede{font-size:18px;max-width:58ch}
+.hero{display:grid;gap:clamp(20px,3vw,44px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:stretch}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-top:18px}
+.figs div{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:10px 12px}
+.figs b{display:block;font:700 clamp(26px,3vw,34px)/1 "Space Grotesk",sans-serif}
+.figs span{font-size:13px;color:var(--mute)}
+.fig{position:relative;min-height:380px;background:var(--card);border:1px solid var(--rule);border-radius:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px;font-family:Inter,sans-serif}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+code{background:var(--ice);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--pink);padding:12px 14px;border-radius:4px;overflow-x:auto;line-height:1.45}
+.two{display:grid;gap:clamp(18px,3vw,40px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--mute);font-size:13px}
+tr.grp td{font:700 15px "Space Grotesk",sans-serif;padding-top:18px;border-bottom:2px solid var(--ink)}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 7px;border-radius:10px;white-space:nowrap;border:1px solid var(--ink)}
+.c-same{background:transparent}
+.c-mac{background:var(--ink);color:var(--bg)}
+.c-fb{border-color:var(--pinkink);color:var(--pinkink)}
+.c-new{background:var(--pink);border-color:var(--pink);color:#fff}
+.c-drop{border-style:dashed;color:var(--mute);border-color:var(--mute)}
+.tally{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 4px;border:1px solid var(--rule)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.filter button{font:600 14px Inter,sans-serif;padding:8px 14px;border-radius:20px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;min-height:40px}
+.filter button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+ul{padding-left:1.2em;max-width:72ch}li{margin:.35em 0}
+.note{font-size:14px;color:var(--mute)}
+.warn{border-left:3px solid var(--pink);padding:4px 0 4px 12px;margin:12px 0}
+ol.phases{list-style:none;padding:0;display:grid;gap:12px;max-width:none;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))}
+ol.phases li{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:12px 14px;margin:0}
+ol.phases b{font-family:"Space Grotesk",sans-serif;font-size:17px;display:block;margin-bottom:4px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{border:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px}.stack tr.grp td{display:block;border-bottom:2px solid var(--ink)}.stack tr.grp td::before{content:none}}
+</style>
+
+<header class="band top">
+ <div class="wrap hero">
+  <div>
+   <h1>i3 can carry the whole Fluxbox setup, sticky laptop screen included</h1>
+   <p class="lede">i3 4.25 fits your parity spec better than AeroSpace does. It gives back sticky, minimise, centred pop-ups and a mode indicator, which AeroSpace dropped. Most of the work is in the glue scripts and the monitor pipeline, not the i3 config itself.</p>
+   <div class="figs" id="figs"></div>
+   <div class="tally" id="tally" aria-hidden="true"></div>
+   <div class="legend" id="legend"></div>
+   <p class="note">Counts come from the binding table below. Every app jump (Thumb+letter and Thumb+modifier+letter) keeps its Linux target; they count as one row.</p>
+  </div>
+  <div class="fig" id="mon" role="img" aria-label="Docked: the external monitor switches between workspaces 1 to 6 while the laptop screen keeps showing workspace S. Undocked: all seven workspaces live on the laptop."></div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>The laptop screen stays put because i3 gives each monitor its own workspace</h2>
+   <p>Fluxbox has one current workspace across all heads, so the layout makes every window on the laptop sticky (<code>(head=non-primary) [Sticky]</code> in <code>.fluxbox/apps.in</code>, and <code>screen-navigation</code> sticks or unsticks windows as they cross heads).</p>
+   <p>In i3 each output shows its own workspace. Pin workspaces 1 to 6 to the external monitor and a workspace <code>S</code> to the laptop, and Thumb+1..6 changes only the external screen. Whatever is on the laptop stays visible. That is the same scheme the Mac already uses, except that i3 does it natively rather than by emulation.</p>
+   <h3>Behaviour you keep</h3>
+   <ul>
+    <li><b>Moving a window to the laptop</b> (Thumb+Alt+Shift+, / .) is <code>i3-jump output next --move</code>. It lands on S and is "sticky" from then on, with no stick/unstick bookkeeping. <code>screen-navigation</code>'s 343 lines go.</li>
+    <li><b>Thumb+, / .</b> step through 1 to 6 on the external screen only, never into S, as on the Mac.</li>
+    <li><b>Undocked</b>, every workspace falls back to the laptop and S becomes a seventh workspace there. Fluxbox and AeroSpace behave the same way.</li>
+    <li><b>Thumb+Shift+s</b> toggles the focused window onto S and back, as <code>mac-jump sticky</code> does. A mark records where it came from.</li>
+   </ul>
+  </div>
+  <div>
+<pre># rendered per layout into ~/.config/i3/layout.conf
+# first available output wins (i3 user guide, 4.20)
+workspace 1 output DP-2 eDP-1
+<span class="note">…2 to 6 the same…</span>
+workspace S output eDP-1
+
+# layout rules with screen: secondary
+assign [class="(?i)pavucontrol"] S
+assign [instance="google-chrome.*agent-browser.*"] S
+
+# Thumb+Alt+Shift+.  move window to the other monitor
+bindsym Mod4+Mod1+Shift+period exec --no-startup-id \
+    i3-jump output next --move</pre>
+   <div class="warn">
+    <p><b>Check on the first real re-dock.</b> The user guide does not promise that workspaces move back to their assigned output when it reappears. The 4.20 release notes fix a bug where they didn't ("fix workspaces not moving to assigned output after output becomes available"), so it is meant to work. If it doesn't, the relayout step runs <code>[workspace=N] move workspace to output X</code> for each one.</p>
+    <p>Output names come from the layout YAML at relayout time, because i3 matches connector or RandR monitor names, not EDID models. <code>workspace 1 output primary</code> also appears in the guide's examples.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band top">
+ <div class="wrap">
+  <h2>Keybindings: Fluxbox's keys, with AeroSpace's tiling meanings where Fluxbox had none</h2>
+  <p>Thumb stays <code>Mod4</code>, which keyd already gives to the key right of Space, so nothing changes in keyd or the keyboard firmware. Where the Mac changed a key's meaning for tiling, i3 takes the Mac's meaning, so both machines behave the same. i3 command names are from its user guide. Rows marked "tried" ran in the Xvfb trial (bead <code>dc-sl98.1</code>); see the results below.</p>
+  <div class="warn">
+   <p><b>Thumb+arrows: the tree navigation that put you off i3 in 2020.</b> i3's <code>focus left</code> is directional, but it chooses the target from the container tree, not from geometry. Moving into a column split the other way lands on whichever window in it was focused last, not the one beside you (<code>con_descend_direction()</code> in i3 4.25.1's <code>src/con.c</code>). AeroSpace, which you like, makes the same choice (<code>mostRecentInhabitedChild</code> in its <code>FocusCommand.swift</code>). The difference is that AeroSpace keeps its tree shallow: it flattens one-child containers and makes nested containers alternate orientation. i3 does neither, so its trees grow deeper than the screen suggests. The <code>focus parent</code> / <code>child</code> keys in the 2020 config are optional; this plan binds neither.</p>
+   <p>If the last-focused choice still grates, an IPC helper can make Thumb+arrows purely geometric, picking the nearest visible window in that direction as Fluxbox's <code>FocusLeft</code> does. That is about 30 lines, but the Mac would then behave differently.</p>
+  </div>
+  <div class="filter" role="group" aria-label="Filter rows">
+   <button id="f-all" aria-pressed="true">All rows</button>
+   <button id="f-diff" aria-pressed="false">Only differences from Fluxbox</button>
+  </div>
+  <div class="scroll">
+   <table class="stack" id="keys">
+    <thead><tr><th>Keys</th><th>Fluxbox</th><th>AeroSpace</th><th>i3</th><th>Status</th></tr></thead>
+    <tbody></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>i3 restores what AeroSpace gave up</h2>
+   <ul>
+    <li><b>Sticky.</b> Per-output workspaces do it natively. <code>sticky enable</code> also exists, but only for floating windows.</li>
+    <li><b>Minimise and restore.</b> The scratchpad hides a window and <code>scratchpad show</code> brings it back. Toggle jumps (btop, pavucontrol, bluetuith) become real hide and show, not macOS's Cmd+H.</li>
+    <li><b>Pop-ups centred at 90%.</b> <code>for_window [...] floating enable, resize set 90 ppt 90 ppt, move position center</code>. AeroSpace can't do this (its issue #494).</li>
+    <li><b>Mode indicator.</b> i3 sends an IPC <code>mode</code> event on every mode change. To start, the binding itself can run <code>notify-send</code>, as <code>keys.erb</code>'s <code>keymode</code> helper does today.</li>
+    <li><b>Same window matching as Fluxbox.</b> Criteria match <code>class</code>, <code>instance</code>, <code>window_role</code> and <code>title</code> by regex, so the 41 layout rules convert mechanically.</li>
+    <li><b>No window-manager restart on hotplug.</b> i3 handles RandR itself and keeps windows in their workspaces. Today's pipeline restarts Fluxbox, then restores window positions, on every dock.</li>
+    <li><b>Tabs and stacks per container</b> (<code>layout tabbed</code> / <code>stacking</code>) replace Fluxbox's titlebar tabbing and AeroSpace's accordion.</li>
+   </ul>
+  </div>
+  <div>
+   <h2>Fluxbox features with no i3 equivalent</h2>
+   <ul>
+    <li><b>Pixel-exact column layouts.</b> "Terminals left, Emacs right" becomes a split on workspace 1. Your spec already allows this: placement by monitor and workspace stays, exact sizes go. <code>append_layout</code> could pin the columns with placeholder windows if you miss them.</li>
+    <li><b>Raise and lower</b> (Thumb+Space, Thumb+l). Tiled windows have no stacking order.</li>
+    <li><b>Window and workspace menus</b>, and menus on desktop clicks. The root menu and the jump menu (Thumb+j) survive as rofi ports of <code>.fluxbox/my-menu</code> and <code>.fluxbox/jumpmenu</code>.</li>
+    <li><b>Scrolling on the desktop</b> to change workspace. Tiled screens have no bare desktop.</li>
+    <li><b>Per-window focus protection</b> for agent-browser. Fluxbox's backported <code>FocusProtection {Deny, Refuse}</code> has no exact match. <code>no_focus</code> covers new windows, but <code>focus_on_window_activation</code> is global. Tried: under the default <code>smart</code>, agent-browser's Chrome on S took the focus on open, button clicks, links opening a new tab and <code>tab new</code>. <code>focus_on_window_activation urgent</code> stops that, but globally, and it also stops <code>wmctrl -a</code> focusing. Decided (Adam, 5 December 2026): keep <code>urgent</code> for now, and later patch i3 with a per-window rule, as Fluxbox's FocusProtection is a backport in your OBS package (bead <code>dc-sl98.8</code>).</li>
+    <li><b>Horizontal-only and vertical-only maximise</b> for tiled windows. The Mac dropped these too.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band top">
+ <div class="wrap">
+  <h2>Most of the work is in the repository's glue scripts</h2>
+  <p>The i3 config is small. The work is replacing the scripts that talk to Fluxbox. Anything that uses EWMH (<code>wmctrl</code>, <code>xdotool</code>) or nothing WM-specific should keep working, but that is untested under i3.</p>
+  <div class="scroll">
+   <table class="stack">
+    <thead><tr><th>Today</th><th>Under i3</th><th>Size</th></tr></thead>
+    <tbody>
+     <tr><td data-l="Today"><code>.fluxbox/keys.erb</code> (543 lines)</td><td data-l="Under i3">Static <code>.config/i3/config</code>, plus a rendered <code>include</code> (since i3 4.20) for output names and per-layout bindings. Replaces the 2020-21 config in <code>.config/i3/config</code>.</td><td data-l="Size">Medium</td></tr>
+     <tr><td data-l="Today">Layout <code>windows:</code> rules → <code>~/.fluxbox/apps</code></td><td data-l="Under i3">A second renderer beside <code>fluxbox_renderer.py</code> emits <code>assign</code> / <code>for_window</code>. <code>screen: secondary</code> or <code>sticky: yes</code> become workspace S, and <code>position</code> / <code>size</code> apply only to floating rules. The YAML stays the source of truth.</td><td data-l="Size">Medium</td></tr>
+     <tr><td data-l="Today"><code>fluxbox-focus-or-launch</code>, <code>fluxbox-focus-window</code>, <code>focus-active-window</code></td><td data-l="Under i3">One <code>i3-jump</code> helper shaped like <code>mac-jump</code>, with focus-or-launch, toggle (scratchpad), cycle (from <code>i3-msg -t get_tree</code>, optionally limited to one output for Thumb+b) and sticky.</td><td data-l="Size">Medium</td></tr>
+     <tr><td data-l="Today"><code>screen-navigation</code></td><td data-l="Under i3">Deleted. <code>i3-jump output</code> orders monitors left to right for prev / next and monitor N, since i3 4.25.1 has no <code>focus output prev</code>.</td><td data-l="Size">Small</td></tr>
+     <tr><td data-l="Today">Monitor pipeline Fluxbox steps: overlay, keys/apps render, restart in place, health check, then <code>desktop-layout</code> moves windows</td><td data-l="Under i3">Render the include, run <code>i3-msg reload</code> (no restart) and check workspace outputs. Most window moving disappears. Done in the Python controller's planner and in <code>setup-monitor</code>, whichever is authoritative at the time.</td><td data-l="Size">Large</td></tr>
+     <tr><td data-l="Today"><code>fluxbox-session.target</code>, which about 20 user units hang off</td><td data-l="Under i3">A WM-neutral session target that both window managers start, so the watchers, tray diagnostics and keyd mapper run under either.</td><td data-l="Size">Small</td></tr>
+     <tr><td data-l="Today"><code>bindings-help</code> reads <code>~/.fluxbox/keys</code></td><td data-l="Under i3">Add a reader for the i3 config, using the same convention of a one-line comment above each binding.</td><td data-l="Size">Small</td></tr>
+     <tr><td data-l="Today">xfce4-panel and tray tooling, DPI, fonts, autorandr, keyd, rofi menus, <code>chrome-session-*</code>, <code>switch-emacs-eval</code>, neru, fievel</td><td data-l="Under i3">Should work unchanged. i3 honours dock windows, so xfce4-panel can stay and keep the tray watchers working. Bindings move from <code>keys.erb</code> to <code>bindsym … exec</code>.</td><td data-l="Size">None</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Run it beside Fluxbox until it has earned the switch</h2>
+  <ol class="phases">
+   <li><b>1. Nested trial</b>Done under Xvfb with two fake outputs and a temporary HOME: static config, <code>i3-jump</code>, rofi menus. Results below.</li>
+   <li><b>2. Second login session</b>i3 as a separate session choice; Fluxbox stays the default. Hand-written workspace-to-output lines for celtic+external.</li>
+   <li><b>3. Monitor pipeline</b>Renderer for the i3 include, a WM-neutral session target, and reload instead of restart. A watcher logs workspace outputs after each dock to prove the move-back behaviour.</li>
+   <li><b>4. Daily driver</b>Two weeks in normal use, then decide whether Fluxbox's code paths get removed.</li>
+  </ol>
+  <h3>Phase 1 trial results (4 December 2026)</h3>
+  <p>i3 4.25.1 under Xvfb, with <code>fake-outputs</code> standing in for the external monitor (workspaces 1-6) and the laptop (S), driven by <code>xdotool</code> key presses and <code>i3-msg</code>.</p>
+  <ul>
+   <li><b>Thumb+/:</b> i3's <code>focus next</code> never leaves the innermost container. With a window A beside a column of B over C it only moves between B and C, or not at all with <code>focus_wrapping no</code>. <code>i3-jump cycle --workspace current</code> cycles A, B, C and wraps, as AeroSpace's dfs-next does, so that is bound instead.</li>
+   <li><b>Thumb+q / Thumb+Ctrl+q:</b> <code>kill</code> and <code>kill client</code> both close the window.</li>
+   <li><b>join-with:</b> <code>focus left; split v; focus right; move left</code> turns A | B | C into A | (B over C), as AeroSpace does. With no neighbour the chain's <code>focus</code> leaves for the other monitor, so <code>i3-jump join</code> does nothing at the workspace edge, and moves floating windows 50 px.</li>
+   <li><b>Snap presets:</b> <code>resize set</code> in ppt follows the window's output, but <code>move position</code> in ppt measures from the root window's origin, so on the laptop output the window jumped to the external one. <code>i3-jump snap</code> works in pixels from the workspace's own origin; checked on both outputs.</li>
+   <li><b>Monitors:</b> <code>focus output prev</code> fails ("No output matched"); <code>i3-jump output</code> replaces it and the Thumb+Alt+Shift+1..3 moves.</li>
+   <li><b>Workspaces:</b> Thumb+, / . stop at 1 and 6 and never enter S, also when the focus is on the laptop; S stays on the laptop.</li>
+   <li><b>Sticky, toggles, modes:</b> Thumb+Shift+s goes to S and back; a toggle hides into the scratchpad and shows a tiled window tiled again; reorg and passthru send and replace their notifications.</li>
+   <li><b>Config syntax:</b> an unquoted <code>exec</code> ends at a comma, so a binding whose regex has one must quote the whole command, and i3 does not expand one variable inside another.</li>
+   <li><b>agent-browser:</b> see "Fluxbox features with no i3 equivalent" above.</li>
+  </ul>
+  <h3>i3 is X11-only, which clashes with your August comparison</h3>
+  <p class="warn">The Wayland-capable Fluxbox replacement comparison (<code>docs/research/</code>, 18 August 2026) made a credible Wayland future mandatory and excluded X11-only window managers as dead ends. By that rule i3 is out. It also required the floating YAML autolayout engine, which your 14 November decision has since relaxed for a tiling window manager.</p>
+  <p>I'd still start with i3, as a step towards Sway. Sway 1.12 is installed and reads nearly the same config and IPC, and that comparison rated it the "best durable command substrate". Under X11 the monitor controller, autorandr, xdotool, wmctrl, rofi's X11 mode, xfce4-panel and neru all keep working while the bindings and jump helper settle. Going straight to Sway means replacing all of those at the same time as the window manager. Keep the i3 config free of X-only tricks, and drive <code>i3-jump</code> through IPC (which Sway shares) rather than <code>xdotool</code>, so the later move is mostly the monitor pipeline.</p>
+  <h3>Decided (Adam, 4 December 2026)</h3>
+  <ul>
+   <li><b>Wayland:</b> i3 now, as a step to Sway.</li>
+   <li><b>Panel:</b> keep xfce4-panel. Modes are shown with <code>notify-send</code>, as on Fluxbox.</li>
+   <li><b>Thumb+Return:</b> float/tile, as on the Mac. The root menu stays, as a rofi menu on another key; Thumb+Shift+Return, freed by dropping the window menu, is the proposed key.</li>
+   <li><b>Joining with a neighbour</b> (Thumb+Alt+Shift+arrows): imitate AeroSpace's <code>join-with</code> with an i3 command chain, tested in the nested trial.</li>
+  </ul>
+  <p class="note">Sources: the i3 user guide, <code>layout-saving.html</code> and <code>ipc.html</code> at i3wm.org, the 4.20, 4.21 and 4.25 release notes, the installed i3 4.25.1 and sway 1.12, and this repository's <code>.fluxbox/</code>, <code>.config/aerospace/aerospace.toml</code>, <code>bin/karabiner-gen-config</code> and <code>specs/mac-keyboard-window-parity.md</code>. Only the phase 1 results above have been run under i3.</p>
+ </div>
+</section>
+
+<script>
+{
+const S={same:['Same everywhere','c-same'],mac:["AeroSpace's choice",'c-mac'],fb:['Fluxbox only, kept','c-fb'],new:['New in i3','c-new'],drop:['Dropped','c-drop']};
+const K=[
+['g','Window operations'],
+['Thumb+arrows','Focus that way','focus &lt;dir&gt;','<code>focus left</code> …','same'],
+['Thumb+Shift+arrows / h j k l','Move 10 px','Move in tree','<code>move left</code>: in the tree when tiled, 10 px when floating','same'],
+['Thumb+Alt+Shift+arrows / h j k l','Move 50 px','join-with','<code>i3-jump join</code>: floating, move 50 px; tiled, join-with via a command chain (tried)','mac'],
+['Thumb+/ (Shift: back)','Cycle windows on this head','dfs-next, wraps','<code>i3-jump cycle</code> over the workspace, wraps (tried: <code>focus next</code> stays in one container)','same'],
+['Thumb+Ctrl+/','Cycle including minimised','Same as Thumb+/','<code>scratchpad show</code> cycles hidden windows','fb'],
+['Thumb+Alt+Return','Window switcher','mac-jump windows','<code>rofi -show window</code>','same'],
+['Thumb+1..6','Workspace N','workspace N','<code>workspace number N</code>, shown on the external monitor','same'],
+['Thumb+, / .','Previous / next workspace','Steps 1..6, no wrap','Helper steps 1..6, no wrap','same'],
+['Thumb+Alt+1..6, Alt+, / .','Take window there','Move, focus follows','<code>move container to workspace N; workspace N</code>','same'],
+['Thumb+Shift+, / .','Focus head left / right','Focus monitor, wraps','<code>i3-jump output prev</code> / <code>next</code>, wraps (tried)','same'],
+['Thumb+Alt+Shift+, / .','Window to other head','Same, wraps','<code>i3-jump output prev</code> / <code>next --move</code> (tried)','same'],
+['Thumb+Alt+Shift+1..3','Window to head N','Window to monitor N','<code>i3-jump output N --move</code>, counted from the left (tried)','same'],
+['Thumb+Space','Raise','Float / tile','<code>floating toggle</code>','mac'],
+['Thumb+Return','Root menu','Float / tile','<code>floating toggle</code>','mac'],
+['Thumb+Shift+Return','Window menu','None','Root menu, ported to rofi (proposed key)','fb'],
+['Thumb+l','Lower','Unbound','Unbound: no stacking when tiled','drop'],
+['Thumb+i','Minimise','macOS minimise','<code>move scratchpad</code>','same'],
+['Thumb+Ctrl+i','Restore minimised','Unbound','<code>scratchpad show</code>','fb'],
+['Thumb+Ctrl+m (Linux also Ctrl+Shift+m)','Maximise','fullscreen','<code>fullscreen toggle</code> on both','same'],
+['Thumb+Shift+m','Maximise vertically','Unbound','Unbound for tiled windows','drop'],
+['Thumb+Shift+s','Stick','Toggle onto S','Toggle onto S and back, using a mark','mac'],
+['Thumb+q / Ctrl+q','Close / kill','close / quit','<code>kill</code> / <code>kill client</code> (tried)','same'],
+['Thumb+Ctrl+p','Pass-through mode','Karabiner variable','<code>mode "passthru"</code>, <code>q</code> leaves','same'],
+['Thumb+r','Reorganise mode','Karabiner variable','<code>mode "reorg"</code>','same'],
+['Thumb+j','Jump menu','Jira tab picker','Jump menu ported to rofi','fb'],
+['Thumb+Ctrl+Return','Workspace menu','None','None','drop'],
+['Alt+drag, Alt+right-drag','Move / resize','None','<code>floating_modifier Mod1</code>; <code>tiling_drag</code> moves tiled windows','same'],
+['Scroll on desktop','Change workspace','None','No bare desktop to scroll on','drop'],
+['Ctrl+drag titlebar','Group as tabs','Accordion','<code>layout tabbed</code> / <code>stacking</code>','new'],
+['g','Reorganise mode (Thumb+r)'],
+['h j k l, arrows','Focus, move','focus, move','<code>focus</code>, <code>move</code>','same'],
+['Ctrl(+Shift)+arrows','Resize 2% (10%)','resize ±50 (±200)','<code>resize grow width 2 ppt</code> (10 ppt)','same'],
+['m','Maximise','fullscreen','<code>fullscreen toggle</code>','same'],
+['t / a / f','None','Tiles / accordion / float','<code>layout toggle split</code> / <code>layout toggle tabbed stacking</code> / <code>floating toggle</code>','mac'],
+['b, 0','None / two columns left','Balance, flatten','Not in i3\'s guide; dropped unless a helper earns it','drop'],
+['Shift+2, Shift+;','Two columns, two rows','root h_tiles / v_tiles','<code>layout splith</code> / <code>splitv</code>','same'],
+['1..9','Snap to halves, quarters, thirds','Dropped','Floating windows only: <code>i3-jump snap</code>, in pixels (tried: ppt positions miss on the laptop)','fb'],
+['g','App jumps and global keys'],
+['Thumb+letter, Thumb+mod+letter','All jumps per spec 3.1','Mac targets','Linux targets unchanged, through <code>i3-jump</code>. Toggles use the scratchpad','same'],
+['Volume, brightness, screenshots, lock, blank, launcher, neru','As spec 3.5','Mac equivalents','<code>bindsym … exec</code>, same commands','same']
+];
+const tb=document.querySelector('#keys tbody');
+const L=['Keys','Fluxbox','AeroSpace','i3','Status'];
+tb.innerHTML=K.map(r=>r[0]==='g'?`<tr class="grp"><td colspan="5">${r[1]}</td></tr>`:`<tr data-s="${r[4]}">${r.slice(0,4).map((c,i)=>`<td data-l="${L[i]}">${c}</td>`).join('')}<td data-l="Status"><span class="chip ${S[r[4]][1]}">${S[r[4]][0]}</span></td></tr>`).join('');
+const rows=K.filter(r=>r[0]!=='g');
+const n=k=>rows.filter(r=>r[4]===k).length;
+const col={same:'var(--ink)',mac:'color-mix(in oklab,var(--ink) 55%,var(--bg))',fb:'var(--pinkink)',new:'var(--pink)',drop:'var(--rule)'};
+document.getElementById('figs').innerHTML=[['same','work the same everywhere'],['mac',"take AeroSpace's tiling meaning"],['fb','Fluxbox features AeroSpace lost, kept'],['drop','dropped']].map(([k,t])=>`<div><b>${n(k)}</b><span>${t}</span></div>`).join('');
+document.getElementById('tally').innerHTML=Object.keys(S).map(k=>`<i style="flex:${n(k)};background:${col[k]}"></i>`).join('');
+document.getElementById('legend').innerHTML=Object.keys(S).map(k=>`<span><span class="chip ${S[k][1]}">${S[k][0]}</span> ${n(k)}</span>`).join('');
+const fa=document.getElementById('f-all'),fd=document.getElementById('f-diff');
+const setF=d=>{fa.setAttribute('aria-pressed',!d);fd.setAttribute('aria-pressed',d);tb.querySelectorAll('tr[data-s]').forEach(t=>t.hidden=d&&t.dataset.s==='same')};
+fa.onclick=()=>setF(false);fd.onclick=()=>setF(true);
+
+const mon=document.getElementById('mon');
+const box=(x,y,w,h,r,f,s,sw)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${sw||1.5}"/>`;
+const txt=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="14" fill="var(--ink)" ${o}>${t}</text>`;
+const drawMon=()=>{
+ const W=mon.clientWidth,H=mon.clientHeight,p=18;
+ const ew=Math.min(W-2*p,520),ex=(W-ew)/2,ey=p+22,eh=Math.min(H*0.42,ew*0.5);
+ const lw=ew*0.62,lx=(W-lw)/2,ly=ey+eh+34,lh=Math.min(H-ly-60,lw*0.55);
+ let s=txt(ex,p+8,'Docked: external monitor','font-weight="600"');
+ s+=box(ex,ey,ew,eh,6,'var(--ice)','var(--ink)',2);
+ const tw=(ew-24)/6;
+ for(let i=0;i<6;i++){const on=i===2;s+=box(ex+12+i*tw,ey+10,tw-6,26,4,on?'var(--ink)':'var(--card)','var(--ink)');s+=`<text x="${ex+12+i*tw+(tw-6)/2}" y="${ey+28}" font-size="14" text-anchor="middle" fill="${on?'var(--bg)':'var(--ink)'}" style="stroke:none">${i+1}</text>`}
+ const iy=ey+46,ih=eh-56;
+ s+=box(ex+12,iy,ew*0.45,ih,3,'var(--card)','var(--rule)')+box(ex+18+ew*0.45,iy,ew-30-ew*0.45,ih,3,'var(--card)','var(--rule)');
+ if(ih>40){s+=txt(ex+20,iy+22,'Firefox')+txt(ex+26+ew*0.45,iy+22,'Notion')}
+ s+=txt(ex+12,ey+eh+20,'Thumb+1..6 flips only this screen','fill="var(--mute)"');
+ s+=box(lx,ly,lw,lh,6,'var(--card)','var(--pink)',2.5);
+ s+=box(lx+10,ly+10,30,26,4,'var(--pink)','var(--pink)')+`<text x="${lx+25}" y="${ly+28}" font-size="14" text-anchor="middle" fill="#fff" font-weight="700" style="stroke:none">S</text>`;
+ s+=txt(lx+50,ly+28,'Laptop: always showing S','font-weight="600"');
+ const items=['pavucontrol','btop','agent-browser'];
+ const cw=(lw-20)/3;
+ if(lh>70)items.forEach((t,i)=>{s+=box(lx+10+i*cw,ly+44,cw-6,lh-54,3,'var(--ice)','var(--rule)');if(cw>80)s+=`<text x="${lx+10+i*cw+(cw-6)/2}" y="${ly+44+(lh-54)/2+5}" font-size="13" text-anchor="middle" fill="var(--ink)">${t}</text>`});
+ s+=txt(p,H-14,'Undocked: 1..6 and S all fall back to the laptop','fill="var(--mute)"');
+ mon.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
+};
+const ro=new ResizeObserver(drawMon);ro.observe(mon);
+}
+</script>

@@ -101,7 +101,7 @@ _TRANSITION = TransitionId(_INSTANCE, 1)
 _UNIT = f"monitor-prepare@{_PREPARE_ACTION.value}.service"
 _MAPPING = (
     OutputMapping("DisplayPort-1", "DisplayPort-9"),
-    OutputMapping("eDP", "eDP"),
+    OutputMapping("eDP-1", "eDP"),
 )
 _EXPECTED_KINDS: Final = (
     InstallFluxboxOverlay,
@@ -129,7 +129,7 @@ def _sysfs_tree(root: Path) -> Path:
     return write_sysfs_connectors(
         root,
         (
-            ("card0-eDP-1", 73, _saved_edid("eDP")),
+            ("card0-eDP-1", 73, _saved_edid("eDP-1")),
             ("card0-DP-3", 91, _saved_edid("DisplayPort-1")),
         ),
     )

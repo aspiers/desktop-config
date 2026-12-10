@@ -2,7 +2,7 @@
 Description=Non-authoritative monitor controller shadow
 # The existing ng watcher remains the sole display authority.  Shadow has no
 # Conflicts= with either shell watcher, because observing alongside them is
-# the entire point, and stops with the same Fluxbox session.
+# the entire point, and stops with the same desktop session.
 #
 # The ACTIVE controller is different.  Shadow observes into a namespace that
 # the active controller takes authority over, so the two must never run
@@ -11,8 +11,8 @@ Description=Non-authoritative monitor controller shadow
 # letting that refusal look like a controller failure.  Declared on both sides
 # so the guarantee survives either unit being masked or replaced.
 Conflicts=monitor-controller.service
-PartOf=fluxbox-session.target
-After=fluxbox-session.target
+PartOf=desktop-session.target
+After=desktop-session.target
 StartLimitIntervalSec=60s
 StartLimitBurst=5
 
@@ -89,4 +89,4 @@ SystemCallErrorNumber=EPERM
 RestrictAddressFamilies=AF_UNIX AF_NETLINK
 
 [Install]
-WantedBy=fluxbox-session.target
+WantedBy=desktop-session.target

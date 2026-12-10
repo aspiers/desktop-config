@@ -16,13 +16,13 @@ Documentation=man:systemd.special(7)
 #     stopping cannot stop it;
 #   - it stays "needed" regardless, because D-Bus-activated members such as
 #     xdg-desktop-portal.service restart themselves mid-logout.
-# Verified 2026-09-11 across a real logout/login: fluxbox-session.target
+# Verified 2026-09-11 across a real logout/login: desktop-session.target
 # cycled (15:59:12 stop, 15:59:24 start) while graphical-session.target
 # stayed active from 2026-09-09 with an empty ActiveExitTimestamp. Any unit
 # left on graphical-session.target therefore never restarts with the session
 # -- see dc-m6n and dc-see.
-BindsTo=fluxbox-session.target
-After=fluxbox-session.target
+BindsTo=desktop-session.target
+After=desktop-session.target
 
 [Install]
-WantedBy=fluxbox-session.target
+WantedBy=desktop-session.target

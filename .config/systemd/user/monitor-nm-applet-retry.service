@@ -1,8 +1,8 @@
 [Unit]
 Description=Restart nm-applet once the system tray settles after a relayout
 CollectMode=inactive-or-failed
-PartOf=fluxbox-session.target
-After=fluxbox-session.target
+PartOf=desktop-session.target
+After=desktop-session.target
 
 [Service]
 SyslogIdentifier=monitor-nm-applet-retry

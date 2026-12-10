@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=XSession
+Name=Xfce with i3
+Comment=Xfce session with i3 in place of Fluxbox (desktop-config)
+# .xsession-progs.d/person-adam.spiers/01-window-manager reads DESKTOP_WM.
+# openSUSE's Xsession and sys.xsession both run this as a command line,
+# so env sets the variable whether SDDM passes it split or as one string.
+Exec=env DESKTOP_WM=i3 startxfce4
+TryExec=i3
+DesktopNames=XFCE

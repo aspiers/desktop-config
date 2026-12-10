@@ -1,0 +1,53 @@
+#!/bin/bash
+# Checks that get-window-id PATTERN picks the window wmctrl -a PATTERN
+# would: first in list order, case-insensitive substring of the title,
+# or of WM_CLASS with -x, never matching the desktop or host columns.
+
+set -euo pipefail
+
+repo=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# Output shaped like wmctrl's: "%2d" desktop, padded class column.
+cat > "$tmp/wmctrl" <<'EOF'
+#!/bin/bash
+case "$1" in
+-l) cat <<'LIST' ;;
+0x00a00003 -1 firefoxhost xfce4-panel
+0x01000007  0 firefoxhost *Org agenda* - GNU Emacs
+0x02000004  1 firefoxhost gitk: desktop-config
+0x03000005  2 firefoxhost Inbox - Mozilla Firefox
+0x03000009  3 firefoxhost Notes - Mozilla Firefox
+0x04000002  1 N/A New Tab - Google Chrome
+LIST
+-lx) cat <<'LIST' ;;
+0x00a00003 -1 xfce4-panel.Xfce4-panel  firefoxhost xfce4-panel
+0x05000001  0 beeper.Beeper            firefoxhost Inbox - Beeper
+0x01000007  0 emacs.Emacs              firefoxhost beeper notes - GNU Emacs
+LIST
+esac
+EOF
+chmod +x "$tmp/wmctrl"
+export PATH="$tmp:$PATH"
+
+check() {
+    local want=$1 got
+    shift
+    got=$("$repo/bin/get-window-id" "$@") || got="exit $?"
+    if [ "$got" != "$want" ]; then
+        echo "not ok - get-window-id $*: got '$got', want '$want'" >&2
+        exit 1
+    fi
+}
+
+check 0x03000005 firefox            # first match, case ignored, not the host
+check 0x02000004 gitk
+check 0x01000007 '*Org '            # literal, not a regex
+check 0x04000002 chrome             # host column N/A
+check 0x00a00003 xfce4-panel        # sticky window, desktop -1
+check 0x05000001 -x beeper          # class, not the Emacs title
+check 'exit 1' nosuchwindow
+check 'exit 1' -x firefoxhost        # host is not the class
+
+echo "ok - get-window-id"

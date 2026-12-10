@@ -1,12 +1,12 @@
 [Unit]
 Description=Neru keyboard-driven hints, grids and pointer control
 
-# Bound to fluxbox-session.target rather than upstream's
+# Bound to desktop-session.target rather than upstream's
 # graphical-session.target, which never deactivates here; see
 # keyboard-watcher.service.  Hotkeys come from .fluxbox/keys.erb, which
 # runs `neru grid` and friends against this daemon.
-PartOf=fluxbox-session.target
-After=fluxbox-session.target
+PartOf=desktop-session.target
+After=desktop-session.target
 
 [Service]
 SyslogIdentifier=neru
@@ -16,4 +16,4 @@ RestartSec=5
 NoNewPrivileges=true
 
 [Install]
-WantedBy=fluxbox-session.target
+WantedBy=desktop-session.target

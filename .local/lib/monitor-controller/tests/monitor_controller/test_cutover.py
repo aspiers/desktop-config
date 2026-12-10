@@ -410,7 +410,7 @@ class TestCommandSequences:
         """Any conflicting unit left wanted races the controller at login.
 
         The live 2026-08-30 cutover left shadow's link in place; with both
-        shadow and the active controller wanted by fluxbox-session.target and
+        shadow and the active controller wanted by desktop-session.target and
         Conflicts= between them, whichever started first would suppress the
         other — and shadow winning means the authority lock refuses the
         controller, leaving the display with no manager.

@@ -250,9 +250,9 @@ with its finalized-desktop proof: a controller-only restart in the same login
 can reuse the proof, while a reboot or new login must finalize the desktop
 again. `01-window-manager` registers the same session ID; a user-global
 fallback is forbidden because it could identify a different concurrent
-session. Registration starts `fluxbox-session.target`,
+session. Registration starts `desktop-session.target`,
 which both watcher units are `WantedBy=`, so whichever one is enabled starts
-there. The separately supervised `fluxbox-session-lifetime@watch.service`
+there. The separately supervised `desktop-session-lifetime@watch.service`
 reference-counts registered logind sessions under a lock and stops the target
 only after the last session is authoritatively closing or removed. If a new
 login overlaps the old one, registration stops old monitor workers and restarts
@@ -352,7 +352,7 @@ path never depended on any of it.
 | --- | --- |
 | `bin/monitor-watcher-ng` | persistent udev listener and bounded autorandr convergence controller |
 | `.config/systemd/user/monitor-watcher-ng.service` | its unit; `Conflicts=` legacy |
-| `.config/systemd/user/fluxbox-session.target` | raises `graphical-session.target`; both watchers are `WantedBy=`/`PartOf=` it |
+| `.config/systemd/user/desktop-session.target` | raises `graphical-session.target`; both watchers are `WantedBy=`/`PartOf=` it |
 | `.config/autorandr/predetect` | hotplug race guard |
 | `.config/autorandr/postswitch` | records deferred attempts and bridges a converged/manual switch to `setup-monitor --skip-xrandr` |
 | `bin/test-monitor-watcher-ng` | behavioral tests for retry, timeout, idempotence, and hook deferral |
