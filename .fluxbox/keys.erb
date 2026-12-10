@@ -335,6 +335,8 @@ Control Mod1 Mod4 b :Exec blank-all-screens
 Control Mod1 Mod4 d :Exec fluxbox-focus-or-launch --toggle -c 'Xfce4-display-settings' xfce4-display-settings
 # Toggle the external monitor off and on
 Shift Control Mod1 Mod4 d :Exec toggle-external-monitor
+# Switch the home Samsung between the Framework's and the MacBook's inputs
+Control Mod1 Mod4 i :Exec monitor-input-toggle
 #Control Mod1 Mod4 l :Exec xset dpms force standby
 Control Mod1 Mod4 l :Exec xscreensaver-command -activate
 # This calls xscreensaver-command -lock if xscreensaver is XFCE4's chosen locker

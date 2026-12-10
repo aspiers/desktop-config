@@ -1,0 +1,52 @@
+#!/bin/sh
+# Switch the home Samsung monitor between the Framework's and the MacBook's
+# inputs, from whichever laptop has the keyboard.  The monitor accepts DDC/CI
+# on an inactive input, so either laptop can switch it back.
+set -eu
+
+# MCCS input codes, from the monitor's capabilities string.
+FRAMEWORK=18 # HDMI-2 (0x12)
+MACBOOK=15   # DisplayPort-1 (0x0f)
+
+# Karabiner runs shell commands with a minimal PATH.
+PATH=$PATH:/opt/homebrew/bin:/usr/local/bin
+
+say () {
+    printf '%s\n' "$1" >&2
+    if [ "$(uname)" = Darwin ]; then
+        osascript -e "display notification \"$1\" with title \"monitor-input-toggle\"" 2>/dev/null || true
+    else
+        notify-send -a monitor-input-toggle "$1" 2>/dev/null || true
+    fi
+}
+
+if [ "$(uname)" = Darwin ]; then
+    # Apple Silicon only.  With one external monitor it is the default display.
+    get_input () { m1ddc get input; }
+    set_input () { m1ddc set input "$1"; }
+else
+    # Selected by model, as in wpvol, since bus numbers move with docks.
+    ddc () { ddcutil --model "Odyssey G75F" "$@"; }
+    # Terse output is "VCP 60 SNC x12".
+    get_input () {
+        hex=$(ddc getvcp 60 --terse | awk '$1 == "VCP" { print $4 }')
+        [ -n "$hex" ] && printf '%d\n' "0$hex"
+    }
+    set_input () { ddc setvcp 60 "$1"; }
+fi
+
+if ! current=$(get_input); then
+    say "Could not read the monitor's input over DDC"
+    exit 1
+fi
+
+if [ "$current" = "$FRAMEWORK" ]; then
+    target=$MACBOOK
+else
+    target=$FRAMEWORK
+fi
+
+set_input "$target" || {
+    say "Could not switch the monitor to input $target"
+    exit 1
+}
