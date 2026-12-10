@@ -257,6 +257,8 @@ Control Mod1 Mod4 b :Exec blank-all-screens
 Control Mod1 Mod4 d :Exec fluxbox-focus-or-launch --toggle -c 'Xfce4-display-settings' xfce4-display-settings
 # Toggle the external monitor off and on
 Shift Control Mod1 Mod4 d :Exec toggle-external-monitor
+# Switch the home Samsung between the Framework's and the MacBook's inputs
+Control Mod1 Mod4 i :Exec monitor-input-toggle
 #Control Mod1 Mod4 l :Exec xset dpms force standby
 Control Mod1 Mod4 l :Exec xscreensaver-command -activate
 # This calls xscreensaver-command -lock if xscreensaver is XFCE4's chosen locker
@@ -360,7 +362,7 @@ Mod1 Mod4 n :Exec fluxbox-focus-or-launch -c notion-app-enhanced ~/software/web/
 # Mod4 m m :Exec chrome-session-tabs 'mail.google.com/mail/u/0'
 # Mod4 m t :Exec chrome-session-tabs 'mail.google.com/mail/u/1'
 Shift Mod4 n :Exec chrome-session-rofi 'https://(www|app).notion.(so|com)/ '
-Mod4 s :Exec fluxbox-focus-or-launch -c Slack slack
+Mod4 s :Exec fluxbox-focus-or-launch -c '[Ss]lack' slack
 Control Mod4 y :Exec chrome-session-tabs 'syncthing.*127.0.0.1:8384|localhost:8384' || open http://localhost:8384
 #Shift Mod4 w :Exec fluxbox-focus-or-launch -c Windsurf windsurf
 #Shift Mod4 w :Exec fluxbox-focus-or-launch --toggle 'Epicenter.*Whispering' whispering
@@ -368,7 +370,7 @@ Shift Mod4 w :Exec sussurro-settings-or-launch
 Mod4 w :Exec rofi-wifi
 Mod1 Mod4 w :Exec chrome-session-tabs WhatsApp
 Mod4 y :Exec chrome-session-rofi youtube.com
-Mod4 z :Exec fluxbox-focus-or-launch -c zulip zulip
+Mod4 z :Exec fluxbox-focus-or-launch -c org.zulip.Zulip zulip
 
 #Shift Mod4 z :Exec fluxbox-focus-or-launch Zoom 'zoom --disable-gpu-sandbox'
 Shift Mod4 z :Exec chrome-session-rofi --no-tokenize 'Zoom meeting|Personal Meeting|://app.zoom.us/'
@@ -381,6 +383,9 @@ Control Mod4 z :MacroCmd {NextWindow (Title=Zoom Meeting|Personal Meeting|://.*\
 Mod4 bracketright :MacroCmd {Exec wpvol set 2%+} {Delay {Exec wpvol unmute} 10000}
 Mod4 bracketleft :Exec wpvol set 2%-
 Mod4 0 :Exec wpvol toggle
+# The monitor's own hardware volume over DDC/CI, rather than PipeWire's.
+Mod4 Shift bracketright :Exec wpvol monitor 2%+
+Mod4 Shift bracketleft :Exec wpvol monitor 2%-
 
 # Push-to-record/playback: start recording on key press, then run stop on key release.
 Control Mod4 8 :MacroCmd {Exec ~/bin/push-to-record-playback start} {Exec ~/.GIT/adamspiers.org/desktop-config/bin/run-on-key-release 17 -- ~/bin/push-to-record-playback stop}
