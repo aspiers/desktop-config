@@ -24,6 +24,20 @@ the link there once.  Adding a rule appends it to the rules file,
 behind any symlink, so it shows up in `git diff` in the private
 repository and travels to the other machines from there.
 
+## Wrapped links
+
+Teams, Outlook and Slack send links through redirectors of their own,
+so a rule for the real site would never match.  On macOS, unwrap hooks
+dig out the link inside, which the rules then see; the wrapped link is
+still what opens.  The hooks work like `~/.url_handler.d`: each is a
+Bash file, sourced with the link as `$1`, which it changes with
+`set --`, returning 0 to skip the rest.  `link-router` runs those in
+[`.local/lib/link-router/unwrap.d`](../.local/lib/link-router/unwrap.d)
+and in `~/.config/link-router/unwrap.d`, all in order of file name,
+and runs them again while they change the link, as wrappers can nest.
+Hooks can use `url_host` and `url_param` from the script.  The Windows
+version unwraps nothing yet.
+
 ## macOS
 
 - `bin/link-router` (Bash 3.2) matches, asks and opens.  The pickers

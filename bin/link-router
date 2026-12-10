@@ -5,7 +5,9 @@
 # a picker: open it once in a chosen profile, or add a rule for it.
 # A profile can name another browser with app:, and Safari, Firefox
 # and Brave, when installed, are offered after the profiles anyway
-# unless the rules file says other_browsers: false.
+# unless the rules file says other_browsers: false.  Hooks in
+# .local/lib/link-router/unwrap.d and ~/.config/link-router/unwrap.d
+# unwrap links that Teams, Outlook or Slack wrap; see inner_url().
 #
 # The default browser is LinkRouter.app, a small handler built by
 # .local/lib/link-router/install-macos, which runs this script with
@@ -26,6 +28,9 @@
 #   LINK_ROUTER_DRY_RUN  if set, print what would be opened instead
 #   LINK_ROUTER_APP_DIRS where to look for other browsers, colon-separated
 #                        (default /Applications:~/Applications)
+#   LINK_ROUTER_UNWRAP_DIRS  where to look for unwrap hooks, colon-separated
+#                        (default ~/.local/lib/link-router/unwrap.d:
+#                        ~/.config/link-router/unwrap.d); see inner_url()
 #
 # Needs yq (https://github.com/mikefarah/yq).
 # Written for macOS's /bin/bash 3.2: no mapfile or associative arrays.
@@ -39,6 +44,7 @@ CHROME=${LINK_ROUTER_CHROME:-Google Chrome}
 LOG=${LINK_ROUTER_LOG:-$HOME/Library/Logs/link-router.log}
 ADD_RULE='Add a rule…'
 APP_DIRS=${LINK_ROUTER_APP_DIRS:-/Applications:$HOME/Applications}
+UNWRAP_DIRS=${LINK_ROUTER_UNWRAP_DIRS:-$HOME/.local/lib/link-router/unwrap.d:$HOME/.config/link-router/unwrap.d}
 
 # Other browsers to offer after the profiles, when installed: id (for
 # rules), label (for the picker) and app name, tab-separated.  One is
@@ -78,28 +84,46 @@ url_path() {
     echo "${path:-/}"
 }
 
-# The link inside a Microsoft Safe Links wrapper, which Teams and
-# Outlook put around every link, or $1 itself if not wrapped.  Rules
-# match the inner link, though the wrapped one is still what opens, so
-# the scan still happens.  Keep in step with Get-InnerUrl in
-# windows/link-router.ps1 (once it has one).
+# Query parameter $2 of URL $1, percent-decoded.  Fails when absent
+# or empty.  For unwrap hooks.
+url_param() {
+    local value
+    value=$(printf '%s\n' "$1" |
+        sed -nE "s#^[^?]*\\?(.*&)?$2=([^&\#]*).*#\\2#p")
+    [ -n "$value" ] || return 1
+    # printf %b would also act on backslashes.
+    value=${value//\\/%5C}
+    printf '%b\n' "${value//%/\\x}"
+}
+
+# The unwrap hooks in $UNWRAP_DIRS, in order of file name.
+unwrap_hooks() {
+    local dir hook IFS=:
+    for dir in $UNWRAP_DIRS; do
+        for hook in "$dir"/*; do
+            case $hook in *~) continue ;; esac
+            [ -f "$hook" ] && printf '%s\t%s\n' "${hook##*/}" "$hook"
+        done
+    done | sort | cut -f2-
+}
+
+# The link inside whatever wrappers the unwrap hooks know, such as the
+# Safe Links Teams and Outlook put around every link, or $1 itself.
+# Rules match the inner link, though the wrapped one is still what
+# opens, so the scan still happens.  As in ~/.url_handler.d, each hook
+# is sourced with the link as $1, changes it with set --, and returns 0
+# to skip the rest of the hooks.  The Windows version unwraps nothing.
 inner_url() {
-    local url=$1 param value i
+    local hook before i
     for i in 1 2 3; do  # wrappers can nest
-        case $(url_host "$url") in
-            *.safelinks.protection.outlook.com | statics.teams.cdn.office.net | \
-                teams.public.onecdn.static.microsoft) param=url ;;
-            *.safelink.emails.azure.net) param=destination ;;
-            *) break ;;
-        esac
-        value=$(printf '%s\n' "$url" |
-            sed -nE "s#^[^?]*\\?(.*&)?$param=([^&\#]*).*#\\2#p")
-        [ -n "$value" ] || break
-        # Percent-decode.  printf %b would also act on backslashes.
-        value=${value//\\/%5C}
-        url=$(printf '%b' "${value//%/\\x}")
+        before=$1
+        while IFS= read -r hook <&3; do
+            # shellcheck disable=SC1090
+            source "$hook" && break
+        done 3< <(unwrap_hooks)
+        [ "$1" = "$before" ] && break
     done
-    printf '%s\n' "$url"
+    printf '%s\n' "$1"
 }
 
 # Whether rule pattern $1 (lower-cased) matches host $2 and path $3.

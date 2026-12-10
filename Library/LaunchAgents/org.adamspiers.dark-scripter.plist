@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Start dark-scripter at login; it runs ~/.config/dark-scripter/* on each light/dark switch. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.adamspiers.dark-scripter</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/adam/.local/bin/dark-scripter</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <!-- dark-scripter has no UI to quit from, so restart it if it crashes. -->
+    <key>KeepAlive</key>
+    <true/>
+    <key>ProcessType</key>
+    <string>Interactive</string>
+    <key>LimitLoadToSessionType</key>
+    <string>Aqua</string>
+    <key>StandardOutPath</key>
+    <string>/Users/adam/Library/Logs/dark-scripter.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/adam/Library/Logs/dark-scripter.log</string>
+</dict>
+</plist>

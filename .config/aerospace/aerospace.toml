@@ -27,15 +27,29 @@ after-startup-command = [
 
 # Workspaces 1-6 mirror the Linux ones; S holds what Linux keeps sticky
 # on the secondary monitor, since AeroSpace has no sticky windows
-# (https://github.com/nikitabobko/AeroSpace/issues/2).
+# (https://github.com/nikitabobko/AeroSpace/issues/2). Linux's workspace 6
+# was partly a scratch area; here, scratch apps are hidden and shown on
+# the current workspace instead (spec 5.4), but 6 stays for its other uses.
 persistent-workspaces = ['1', '2', '3', '4', '5', '6', 'S']
 
 default-root-container-layout = 'tiles'
 default-root-container-orientation = 'auto'
 
+# A lone tiled window is narrowed to 16:9 and centred, so it isn't
+# stretched across the ultrawide. Screens narrower than 16:9, like the
+# laptop's, are unaffected. Only in the self-built AeroSpace carrying
+# https://github.com/nikitabobko/AeroSpace/pull/2093 (the aspiers fork).
+single-window-aspect-ratio = '16:9'
+# Leave accordions full width: only lone windows are the problem.
+apply-aspect-to-accordion = 'none'
+
 [gaps]
-inner.horizontal = 5
-inner.vertical = 5
+inner.horizontal = 10
+inner.vertical = 10
+outer.left = 10
+outer.bottom = 10
+outer.top = 10
+outer.right = 10
 
 # With an external monitor attached it is the main one, and the laptop
 # screen is secondary (spec 3.3). macOS's main display is the one with the
@@ -51,36 +65,12 @@ inner.vertical = 5
 6 = 'main'
 S = 'secondary'
 
-# Which workspace each app's new windows land on (spec 3.3). Matching by
+# Which workspace each app's new windows land on (spec 3.3). Apps not
+# listed open on the current workspace, as on Linux. Matching by
 # app-id where the bundle ID is well known, by app name otherwise; both
 # are unchecked on the Mac (check with `aerospace list-apps`). The
 # `if.app-id` form is soft-deprecated in favour of `if = 'test ...'` but
 # works on older AeroSpace releases too.
-
-# Workspace 1: main work.
-[[on-window-detected]]
-if.app-id = 'com.stablyai.orca'
-run = 'move-node-to-workspace 1'
-
-[[on-window-detected]]
-if.app-id = 'org.gnu.Emacs'
-run = 'move-node-to-workspace 1'
-
-[[on-window-detected]]
-if.app-id = 'com.apple.Terminal'
-run = 'move-node-to-workspace 1'
-
-[[on-window-detected]]
-if.app-id = 'com.googlecode.iterm2'
-run = 'move-node-to-workspace 1'
-
-[[on-window-detected]]
-if.app-id = 'net.kovidgoyal.kitty'
-run = 'move-node-to-workspace 1'
-
-[[on-window-detected]]
-if.app-id = 'com.mitchellh.ghostty'
-run = 'move-node-to-workspace 1'
 
 # Workspace 3: Firefox, Notion, LM Studio.
 [[on-window-detected]]
@@ -95,7 +85,11 @@ run = 'move-node-to-workspace 3'
 if.app-name-regex-substring = '^LM Studio$'
 run = 'move-node-to-workspace 3'
 
-# Workspace 4: communication.
+# Workspace 4: messaging, Teams included (Adam, 2026-12-07).
+[[on-window-detected]]
+if.app-id = 'com.microsoft.teams2'
+run = 'move-node-to-workspace 4'
+
 [[on-window-detected]]
 if.app-id = 'com.tinyspeck.slackmacgap'
 run = 'move-node-to-workspace 4'
@@ -116,21 +110,29 @@ run = 'move-node-to-workspace 4'
 if.app-name-regex-substring = '^Zulip$'
 run = 'move-node-to-workspace 4'
 
-# Workspace 6: monitoring and keyboard tools.
-[[on-window-detected]]
-if.app-id = 'com.apple.ActivityMonitor'
-run = 'move-node-to-workspace 6'
-
-[[on-window-detected]]
-if.app-name-regex-substring = '^Chrysalis$'
-run = 'move-node-to-workspace 6'
-
 # Pop-ups float (spec 3.3). AeroSpace cannot centre or size a floating
 # window (https://github.com/nikitabobko/AeroSpace/issues/494), so they
 # open where macOS puts them rather than centred at 90%. The pickers from
 # bin/mac-jump are dialogs, which AeroSpace floats already.
 [[on-window-detected]]
 if.app-id = 'com.apple.systempreferences'
+run = 'layout floating'
+
+# gitk runs in Homebrew's Tk wish, which has no bundle ID, so match its
+# window title ("<repo>: All files - gitk").
+[[on-window-detected]]
+if.app-name-regex-substring = '^wish$'
+if.window-title-regex-substring = ' - gitk$'
+run = 'layout floating'
+
+# Scratch windows from Thumb+` and Thumb+Shift+` (spec 5.4).
+[[on-window-detected]]
+if.app-id = 'com.mitchellh.ghostty'
+if.window-title-regex-substring = '^btop$'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.ActivityMonitor'
 run = 'layout floating'
 
 # Outlook's pop-out windows (opened messages, attachments, drafts) have

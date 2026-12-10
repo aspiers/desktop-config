@@ -45,7 +45,8 @@ Json = dict[str, Any]
 REPO = Path(__file__).resolve().parent.parent
 OUTPUT = REPO / ".config/karabiner/karabiner.json"
 
-AEROSPACE = "/opt/homebrew/bin/aerospace"
+# Built from source (the aspiers/AeroSpace fork), not the Homebrew cask.
+AEROSPACE = "~/.local/bin/aerospace"
 JUMP = "~/bin/mac-jump"
 
 # Bundle IDs are the vendors' published CFBundleIdentifier values, not
@@ -260,11 +261,13 @@ def thumb(typed: str, to: list[Json], mods: str = "", extra: list[Json] | None =
     return manipulators(typed, to, mods, [THUMB] + (extra or []))
 
 
-def hide_if_frontmost(typed: str, bundle: str, mods: str = "") -> list[Json]:
+def hide_if_frontmost(typed: str, bundle: str, mods: str = "", back: bool = False) -> list[Json]:
     """Hide the app if it is frontmost. `mac-jump hide` rather than Cmd+H,
     so AeroSpace stays on this workspace instead of following macOS to
-    whichever app it activates next (Adam, 2026-11-16)."""
-    return thumb(typed, jump(f"hide {bundle}"), mods, [apps([f"^{re.escape(bundle)}$"])])
+    whichever app it activates next (Adam, 2026-11-16). With `back`, focus
+    returns to the previously focused window instead."""
+    flag = "--back " if back else ""
+    return thumb(typed, jump(f"hide {flag}{bundle}"), mods, [apps([f"^{re.escape(bundle)}$"])])
 
 
 def toggle(typed: str, bundle: str, mods: str = "") -> list[Json]:
@@ -348,7 +351,11 @@ def jumps() -> list[Json]:
     m += thumb("x", jump(f"cycle --launch com.apple.Terminal '^({terminals})$'"))
     m += thumb("y", jump(r"tab --pick --open https://www.youtube.com/ '^https://(www\.)?youtube\.com/'"))
     m += thumb("z", shell("open -a Zulip"))
-    m += toggle("grave_accent_and_tilde", "com.apple.ActivityMonitor")
+    # Floating scratch windows on this workspace, as Linux's scratch
+    # workspace 6 is not needed (Adam, 2026-12-07).
+    m += thumb("grave_accent_and_tilde", jump("scratch btop btop"))
+    m += hide_if_frontmost("grave_accent_and_tilde", "com.apple.ActivityMonitor", "shift", back=True)
+    m += thumb("grave_accent_and_tilde", jump("summon com.apple.ActivityMonitor"), "shift")
     m += thumb("quote", shell("open -a Beeper"))
     # Linux: chrome-session-rofi, a fuzzy picker of every Chrome tab.
     m += thumb("tab", jump("tab --pick '.'"))
@@ -436,6 +443,7 @@ def window_operations() -> list[Json]:
     for n in range(1, 4):
         m += thumb(str(n), aerospace(f"move-node-to-monitor --focus-follows-window {n}"), "alt+shift")
     m += thumb("i", aerospace("macos-native-minimize"))
+    m += thumb("i", jump("unminimise"), "ctrl")
     # Sticky, as near as AeroSpace gets: toggle onto workspace S (spec 3.2).
     m += thumb("s", jump("sticky"), "shift")
     # Thumb+Ctrl+m, not Linux's Thumb+Ctrl+Shift+m: AeroSpace has no
@@ -467,8 +475,9 @@ def other_bindings() -> list[Json]:
     # both Command keys held.)
     m += thumb("open_bracket", [{"consumer_key_code": "display_brightness_decrement"}], "ctrl")
     m += thumb("close_bracket", [{"consumer_key_code": "display_brightness_increment"}], "ctrl")
-    m += thumb("s", key("4", "command", "shift"), "ctrl")
-    m += thumb("w", shell("screencapture -iWo \"$HOME/Desktop/Screenshot $(date '+%F at %H.%M.%S').png\""), "ctrl")
+    # Screenshots go to the clipboard, not ~/Desktop (Adam, 2026-12-09).
+    m += thumb("s", key("4", "command", "control", "shift"), "ctrl")
+    m += thumb("w", shell("screencapture -icWo"), "ctrl")
     m += thumb("spacebar", key("spacebar", "command"), "ctrl")
     # Linux: Shift+Control+Alt+Super+l runs xflock4 (.fluxbox/keys.erb);
     # the spec first left out Shift (Adam, 2026-11-16).
@@ -539,11 +548,12 @@ def reorganise_rule() -> Json:
     for code, direction in ARROWS.items():
         m += manipulators(code, aerospace(f"move {direction}"), conditions=mode)
         m += manipulators(code, aerospace(f"join-with {direction}"), "shift", mode)
-    # As on Linux, Left and Up shrink, Right and Down grow.
+    # As on Linux, Left and Up shrink, Right and Down grow. Through
+    # mac-jump, which also resizes floating windows.
     resize = {"left_arrow": "width -", "right_arrow": "width +", "up_arrow": "height -", "down_arrow": "height +"}
     for code, change in resize.items():
-        m += manipulators(code, aerospace(f"resize {change}50"), "ctrl", mode)
-        m += manipulators(code, aerospace(f"resize {change}200"), "ctrl+shift", mode)
+        m += manipulators(code, jump(f"resize {change}50"), "ctrl", mode)
+        m += manipulators(code, jump(f"resize {change}200"), "ctrl+shift", mode)
     for typed, args in {
         "m": "fullscreen",
         "t": "layout tiles horizontal vertical",
@@ -553,6 +563,8 @@ def reorganise_rule() -> Json:
         "0": "flatten-workspace-tree",
     }.items():
         m += manipulators(typed, aerospace(args), conditions=mode)
+    # Swap the two monitors' windows (Adam, 2026-12-09).
+    m += manipulators("s", jump("swap"), conditions=mode)
     m += manipulators("2", aerospace("layout --root h_tiles"), "shift", mode)
     m += manipulators("semicolon", aerospace("layout --root v_tiles"), "shift", mode)
     return rule("Reorganise mode: q, Escape or Space leaves it", m)

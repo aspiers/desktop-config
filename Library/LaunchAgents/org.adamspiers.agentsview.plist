@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Start the agentsview archive server at login.  launchd-supervised
+     foreground serve never idle-exits, unlike a backgrounded serve. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.adamspiers.agentsview</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/adam/.local/bin/agentsview</string>
+        <string>serve</string>
+        <string>--no-browser</string>
+        <!-- Explicit, so a later host setting in config.toml can never
+             expose the unauthenticated API beyond loopback. -->
+        <string>--host</string>
+        <string>127.0.0.1</string>
+    </array>
+    <!-- agentsview runs git, gh and agent CLIs by bare name. -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/Users/adam/bin:/Users/adam/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>LimitLoadToSessionType</key>
+    <string>Aqua</string>
+    <key>StandardOutPath</key>
+    <string>/Users/adam/Library/Logs/agentsview.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/adam/Library/Logs/agentsview.log</string>
+</dict>
+</plist>

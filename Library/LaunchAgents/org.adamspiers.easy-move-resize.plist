@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Start Easy Move+Resize at login, with Option as its only modifier:
+     Option+drag moves a window, Option+right-drag resizes it. It is
+     self-built and signed (mr-config's easy-move-resize entry) and keeps
+     its settings in the generically named userPrefs defaults domain. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.adamspiers.easy-move-resize</string>
+    <!-- Launch via open so it runs as a normal app, not as a launchd job:
+         quitting it does not make launchd restart it. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>/usr/bin/defaults write userPrefs ModifierFlags ALT; exec /usr/bin/open -gj "$HOME/Applications/Easy Move+Resize.app"</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>

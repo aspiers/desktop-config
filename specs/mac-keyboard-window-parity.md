@@ -274,7 +274,7 @@ Thumb+letter, Linux and the agreed Mac / Windows targets:
 | `x` | Terminal windows (C) | same |
 | `y` | Picker of YouTube tabs | same |
 | `z` | Zulip | same |
-| `` ` `` | `btop` (T) | Activity Monitor |
+| `` ` `` | `btop` (T) | `btop` in a floating Ghostty window on the current workspace (T; Adam, 2026-12-07) |
 | `'` | Beeper | same |
 | Tab | Picker of every Chrome tab (`chrome-session-rofi`) | same |
 
@@ -297,6 +297,7 @@ Thumb+modifier+letter jumps:
 | Thumb+Shift+`r` | Reclaim tab | same |
 | Thumb+Ctrl+`t` | (none) | **Teams meeting window**: cycles through call windows, told from the main window by title (Adam, 2026-12-01) |
 | Thumb+Shift+`o` | (none) | **Teams Activity**: `Cmd+4` (T; Adam, 2026-11-19) |
+| Thumb+Shift+`` ` `` | (none) | **Activity Monitor**, floating on the current workspace (T; Adam, 2026-12-07) |
 | Thumb+Shift+`t` | (none: T in the terminal menu, `set-colour-theme --toggle`) | **Light / dark mode** (Adam, 2026-11-16) |
 | Thumb+Alt+`w` | WhatsApp tab | same |
 | Thumb+Ctrl+`y` | Syncthing web UI | unbound |
@@ -319,7 +320,7 @@ the Linux target, bound where that app is installed.
 | Thumb+Left / Right / Up / Down | Focus the window in that direction |
 | Thumb+Shift+arrows or `h` `j` `k` `l` | Move window 10 px (with Alt: 50 px) |
 | Thumb+`/` | Cycle windows on this monitor and workspace (Shift: reverse; Ctrl: include minimised) |
-| Thumb+Alt+Return | Window switcher (search by title) |
+| Thumb+Alt+Return | Window switcher (search by title), every window on every workspace, minimised ones included, sorted by the workspace in the first column. macOS: minimised windows come last, marked `min`, since AeroSpace forgets their workspace (Adam, 2026-12-07) |
 | Thumb+`1` .. `6` | Go to workspace 1 to 6 |
 | Thumb+`,` / `.` | Previous / next workspace |
 | Thumb+Alt+`1` .. `6` | Take window to workspace 1 to 6 |
@@ -329,7 +330,7 @@ the Linux target, bound where that app is installed.
 | Thumb+Alt+Shift+`1` / `2` / `3` | Move window to monitor 1 / 2 / 3 |
 | Thumb+Space | Raise |
 | Thumb+`l` | Lower |
-| Thumb+`i` / Thumb+Ctrl+`i` | Minimise / restore |
+| Thumb+`i` / Thumb+Ctrl+`i` | Minimise / restore the next minimised window on this workspace and the monitor under the mouse. macOS: on that monitor, onto this workspace, as AeroSpace forgets a minimised window's workspace (Adam, 2026-12-07) |
 | Thumb+Ctrl+Shift+`m` | Maximise (Shift+`m`: vertically; Ctrl+`m`: horizontally) |
 | Thumb+Shift+`s` | Make window sticky (on all workspaces). macOS: toggles the window onto workspace S, pinned to the secondary monitor, and back to where it came from, since AeroSpace has no sticky windows (Adam, 2026-11-17) |
 | Thumb+`q` / Thumb+Ctrl+`q` | Close / kill window |
@@ -352,12 +353,16 @@ Source: `.fluxbox/layouts/` (one file per monitor setup, rules in
 `common/`).
 
 - **Workspace 1**: main work. Terminals in the left column of the main
-  monitor, Emacs in the right column, Orca, browser.
+  monitor, Emacs in the right column, Orca, browser. No rule sends them
+  there: they keep the workspace they are opened on.
 - **Workspace 2**: browser windows for side projects and Toucan.
 - **Workspace 3**: Firefox, `gitk`, Notion, LM Studio.
 - **Workspace 4**: communication: Slack, Telegram, Discord, Beeper, Zulip.
 - **Workspace 5**: personal browser window.
-- **Workspace 6**: monitoring (`btop` and friends), Kraken, Chrysalis.
+- **Workspace 6**: a scratch area for monitoring (`btop` and friends),
+  Kraken and Chrysalis, as Fluxbox has no scratchpad. On the Mac the
+  scratch role moves to 5.4, but workspace 6 stays for its other uses
+  (Adam, 2026-12-08).
 - **Secondary monitor**: windows there are sticky, shown on every
   workspace: secondary browser windows, volume and Bluetooth tools,
   monitoring.
@@ -403,7 +408,7 @@ than shown, and it cannot do Neru's hints.
 | --- | --- |
 | Thumb+`[` / `]` / `0` | Volume down / up / mute |
 | Thumb+Ctrl+`[` / `]` | Brightness down / up (Adam, 2026-11-14: Ctrl, not Shift) |
-| Thumb+Ctrl+`s` / `w` | Screenshot of a region / window |
+| Thumb+Ctrl+`s` / `w` | Screenshot of a region / window, to the clipboard (Adam, 2026-12-09) |
 | Thumb+Ctrl+Space | App launcher |
 | Thumb+Ctrl+Alt+Shift+`l` | Lock screen (`xflock4`; Shift was first left out here, Adam, 2026-11-16) |
 | Thumb+Ctrl+Alt+`b` | Blank the screens (`blank-all-screens`). macOS: a black window on every screen until a key or the mouse (`lib/mac-blank`), since switching the displays off locks the work Mac, whose password-on-display-off setting is fixed by IT (Adam, 2026-11-18) |
@@ -639,7 +644,7 @@ Stubs and gaps, all unchecked on the Mac:
   (clear notifications), Thumb+Alt+Shift+`/` (binding search),
   Thumb+Ctrl+`8` (dictation), Orca's `Ctrl+Alt+o` token picker (uses
   rofi), and pointer control (3.4, needs IT approval).
-- Raise, Thumb+`l` (lower), Thumb+Ctrl+`i` (restore), Thumb+Shift+`s`
+- Raise, Thumb+`l` (lower), Thumb+Shift+`s`
   (sticky) and most of the reorganise mode's number presets have no
   AeroSpace equivalent. The tiling operations that replace them are in
   5.7.
@@ -651,21 +656,41 @@ Stubs and gaps, all unchecked on the Mac:
 
 `.config/aerospace/aerospace.toml`, with no key bindings of its own:
 
-- Workspaces 1 to 6 are force-assigned to the main monitor, and a
+- Workspaces 1 to 5 (and 6, kept only for its keys) are force-assigned
+  to the main monitor, and a
   workspace `S` to the secondary one ([guide][as-guide], "Assign
   workspaces to monitors"). Undocked, `S` matches no monitor, so AeroSpace
   shows it on the laptop screen like the others (read from AeroSpace's
   source, not tested).
-- New windows go to the Linux workspace by app (`on-window-detected`).
-  Chrome has no rule: its windows stay on the workspace they are opened
-  from (Adam, 2026-12-04).
+- New windows go to the Linux workspace by app (`on-window-detected`):
+  Firefox, Notion and LM Studio to 3, and messaging apps to 4, Microsoft
+  Teams included (Adam, 2026-12-07). Every other app opens on the current
+  workspace, as on Linux, where only those apps have a workspace rule.
+  Orca, Emacs and terminals have no rule (Adam, 2026-12-07); the first
+  config sent them to 1 by mistake. Chrome has no rule: its windows stay on the workspace they are opened
+  from (Adam, 2026-12-04). That matches Linux, where Chrome on the primary
+  monitor keeps its workspace (only `personal` and Panther windows go to
+  5) and Chrome on a secondary monitor is sticky.
+- **No scratch workspace**: Linux's workspace 6 stood in for a scratchpad,
+  which Fluxbox lacks. AeroSpace has none either ([#272][as-272]), so
+  scratch windows float on the current workspace instead, and a toggle key
+  (T) brings them there or puts them away (Adam, 2026-12-07). Activity
+  Monitor is hidden and shown (`mac-jump summon`). `btop` runs in a Ghostty
+  window titled `btop` (`mac-jump scratch`), in a Ghostty process of its
+  own, so hiding it leaves other terminals showing. Putting either away
+  returns focus to the previously focused window, however it was focused
+  (`aerospace focus-back-and-forth`). Workspace 6 stays persistent, as
+  it is not just for scratch windows (Adam, 2026-12-08), but no app is
+  sent there.
 - **Sticky windows**: not supported ([#2][as-2]). What Linux keeps sticky
   on the secondary monitor lives on workspace `S` instead.
-- **Pop-ups**: System Settings floats. AeroSpace cannot centre or size a
+- **Pop-ups**: System Settings, Activity Monitor and the `btop` window
+  float. AeroSpace cannot centre or size a
   floating window ([#494][as-494]), so pop-ups are not centred at 90%.
 
 [as-2]: https://github.com/nikitabobko/AeroSpace/issues/2
 [as-494]: https://github.com/nikitabobko/AeroSpace/issues/494
+[as-272]: https://github.com/nikitabobko/AeroSpace/issues/272
 
 ### 5.7 Thumb bindings for AeroSpace tiling (agreed, bead `dc-ql65.5`)
 
@@ -690,6 +715,7 @@ toggle floating?"), so it is the first candidate to revisit.
 | Thumb+Space | Raise | **`layout floating tiling`**: float or tile the window. Thumb+Return does the same, for keyboards whose Thumb key is Space (Preonic, Atreus; Adam, 2026-11-30) |
 | Thumb+Ctrl+`m` | Maximise (Linux: Thumb+Ctrl+Shift+`m`; AeroSpace has no horizontal-only maximise to keep on Thumb+Ctrl+`m`; Adam, 2026-11-16) | `fullscreen` toggle |
 | Thumb+`i` | Minimise | `macos-native-minimize` |
+| Thumb+Ctrl+`i` | Restore minimised | `mac-jump unminimise`, through System Events, as AeroSpace cannot list or restore minimised windows ([#18][as-18]) |
 | Thumb+`q` / Thumb+Ctrl+`q` | Close / kill | `close` / `close --quit-if-last-window` |
 | Thumb+`1` .. `6`, Thumb+`,` / `.` | Workspaces | `workspace <n>`, `workspace prev` / `next` |
 | Thumb+Alt+`1` .. `6`, Thumb+Alt+`,` / `.` | Take window to workspace | `move-node-to-workspace <n>` / `prev` / `next` |
@@ -698,7 +724,7 @@ toggle floating?"), so it is the first candidate to revisit.
 | Thumb+`r` | Reorganise mode | Karabiner variable `reorganise` (below) |
 | Thumb+Ctrl+`p` | Pass-through mode | Thumb layer off until `q` (Karabiner variable) |
 
-Unbound on the Mac: Thumb+`l` (lower), Thumb+Ctrl+`i` (restore minimised),
+Unbound on the Mac: Thumb+`l` (lower),
 Thumb+Shift+`m` / Thumb+Ctrl+`m` (maximise one way), Thumb+Shift+`s`
 (sticky).
 
@@ -709,13 +735,14 @@ Thumb+Shift+`m` / Thumb+Ctrl+`m` (maximise one way), Thumb+Shift+`s`
 | `h` `j` `k` `l` | Focus | `focus <dir>` |
 | arrows | Move 10 px | `move <dir>` |
 | Shift+arrows | Move 50 px | **`join-with <dir>`** |
-| Ctrl+arrows | Resize 2% | `resize width` / `height` ±50 |
-| Ctrl+Shift+arrows | Resize 10% | `resize width` / `height` ±200 |
+| Ctrl+arrows | Resize 2% | `resize width` / `height` ±50; floating windows too, through `mac-jump resize` and System Events, since AeroSpace's `resize` refuses them ([#9][as-9]; Adam, 2026-12-07) |
+| Ctrl+Shift+arrows | Resize 10% | `resize width` / `height` ±200, floating windows likewise |
 | `m` | Maximise | `fullscreen` toggle |
 | **`t`** | (none) | `layout tiles horizontal vertical`: tiles, or flip orientation |
 | **`a`** | (none) | `layout accordion horizontal vertical`: accordion, or flip orientation |
 | **`f`** | (none) | `layout floating tiling`: float or tile the window |
 | **`b`** | (none) | `balance-sizes` |
+| **`s`** | (none) | `mac-jump swap`: swap every window between the two monitors' visible workspaces; does nothing unless exactly two are connected (Adam, 2026-12-09) |
 | `0` | Two columns, left | **`flatten-workspace-tree`**: reset the workspace |
 | Shift+`2` | Two columns | `layout --root h_tiles` |
 | Shift+`;` | Two rows | `layout --root v_tiles` |
@@ -732,7 +759,19 @@ still work inside the mode. Command syntax checked against AeroSpace's
 [command reference][aerospace-commands] and its
 [`resize` man page source][aerospace-resize]; nothing has run on a Mac.
 
+**Mouse** (3.2): Option+drag moves a window and Option+right-drag resizes
+it, through Easy Move+Resize, since AeroSpace has no mouse bindings and
+cannot move or resize floating windows (Adam, 2026-12-07; works). It is
+built from source and signed with Adam's own certificate (build commands
+in mr-config's `easy-move-resize` entry), and
+`Library/LaunchAgents/org.adamspiers.easy-move-resize.plist` starts it at
+login with Option as its only modifier. Its permission is granted in
+System Settings → Privacy & Security → Device Control and Data Access,
+macOS 27's name for the Accessibility pane. With Option as the modifier it
+swallows every Option-click.
+
 [aerospace-resize]: https://github.com/nikitabobko/AeroSpace/blob/main/docs/aerospace-resize.adoc
+[as-9]: https://github.com/nikitabobko/AeroSpace/issues/9
 
 [aerospace-commands]: https://nikitabobko.github.io/AeroSpace/commands
 

@@ -1416,7 +1416,64 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "~/bin/mac-jump hide com.apple.ActivityMonitor"
+                                        "shell_command": "~/bin/mac-jump scratch btop btop"
+                                    }
+                                ],
+                                "conditions": [
+                                    {
+                                        "type": "variable_if",
+                                        "name": "thumb",
+                                        "value": 1
+                                    },
+                                    {
+                                        "type": "device_unless",
+                                        "identifiers": [
+                                            {
+                                                "is_built_in_keyboard": true
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {
+                                    "key_code": "t"
+                                },
+                                "to": [
+                                    {
+                                        "shell_command": "~/bin/mac-jump scratch btop btop"
+                                    }
+                                ],
+                                "conditions": [
+                                    {
+                                        "type": "variable_if",
+                                        "name": "thumb",
+                                        "value": 1
+                                    },
+                                    {
+                                        "type": "device_if",
+                                        "identifiers": [
+                                            {
+                                                "is_built_in_keyboard": true
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {
+                                    "key_code": "grave_accent_and_tilde",
+                                    "modifiers": {
+                                        "mandatory": [
+                                            "shift"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "shell_command": "~/bin/mac-jump hide --back com.apple.ActivityMonitor"
                                     }
                                 ],
                                 "conditions": [
@@ -1444,11 +1501,16 @@
                             {
                                 "type": "basic",
                                 "from": {
-                                    "key_code": "t"
+                                    "key_code": "t",
+                                    "modifiers": {
+                                        "mandatory": [
+                                            "shift"
+                                        ]
+                                    }
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "~/bin/mac-jump hide com.apple.ActivityMonitor"
+                                        "shell_command": "~/bin/mac-jump hide --back com.apple.ActivityMonitor"
                                     }
                                 ],
                                 "conditions": [
@@ -1476,11 +1538,16 @@
                             {
                                 "type": "basic",
                                 "from": {
-                                    "key_code": "grave_accent_and_tilde"
+                                    "key_code": "grave_accent_and_tilde",
+                                    "modifiers": {
+                                        "mandatory": [
+                                            "shift"
+                                        ]
+                                    }
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "open -b com.apple.ActivityMonitor"
+                                        "shell_command": "~/bin/mac-jump summon com.apple.ActivityMonitor"
                                     }
                                 ],
                                 "conditions": [
@@ -1502,11 +1569,16 @@
                             {
                                 "type": "basic",
                                 "from": {
-                                    "key_code": "t"
+                                    "key_code": "t",
+                                    "modifiers": {
+                                        "mandatory": [
+                                            "shift"
+                                        ]
+                                    }
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "open -b com.apple.ActivityMonitor"
+                                        "shell_command": "~/bin/mac-jump summon com.apple.ActivityMonitor"
                                     }
                                 ],
                                 "conditions": [
@@ -3614,7 +3686,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus left"
+                                        "shell_command": "~/.local/bin/aerospace focus left"
                                     }
                                 ],
                                 "conditions": [
@@ -3637,7 +3709,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus left"
+                                        "shell_command": "~/.local/bin/aerospace focus left"
                                     }
                                 ],
                                 "conditions": [
@@ -3660,7 +3732,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus left"
+                                        "shell_command": "~/.local/bin/aerospace focus left"
                                     }
                                 ],
                                 "conditions": [
@@ -3678,7 +3750,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus right"
+                                        "shell_command": "~/.local/bin/aerospace focus right"
                                     }
                                 ],
                                 "conditions": [
@@ -3701,7 +3773,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus right"
+                                        "shell_command": "~/.local/bin/aerospace focus right"
                                     }
                                 ],
                                 "conditions": [
@@ -3724,7 +3796,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus right"
+                                        "shell_command": "~/.local/bin/aerospace focus right"
                                     }
                                 ],
                                 "conditions": [
@@ -3742,7 +3814,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus up"
+                                        "shell_command": "~/.local/bin/aerospace focus up"
                                     }
                                 ],
                                 "conditions": [
@@ -3765,7 +3837,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus up"
+                                        "shell_command": "~/.local/bin/aerospace focus up"
                                     }
                                 ],
                                 "conditions": [
@@ -3788,7 +3860,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus up"
+                                        "shell_command": "~/.local/bin/aerospace focus up"
                                     }
                                 ],
                                 "conditions": [
@@ -3806,7 +3878,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus down"
+                                        "shell_command": "~/.local/bin/aerospace focus down"
                                     }
                                 ],
                                 "conditions": [
@@ -3829,7 +3901,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus down"
+                                        "shell_command": "~/.local/bin/aerospace focus down"
                                     }
                                 ],
                                 "conditions": [
@@ -3852,7 +3924,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus down"
+                                        "shell_command": "~/.local/bin/aerospace focus down"
                                     }
                                 ],
                                 "conditions": [
@@ -3875,7 +3947,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move left"
+                                        "shell_command": "~/.local/bin/aerospace move left"
                                     }
                                 ],
                                 "conditions": [
@@ -3899,7 +3971,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace join-with left"
+                                        "shell_command": "~/.local/bin/aerospace join-with left"
                                     }
                                 ],
                                 "conditions": [
@@ -3922,7 +3994,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move right"
+                                        "shell_command": "~/.local/bin/aerospace move right"
                                     }
                                 ],
                                 "conditions": [
@@ -3946,7 +4018,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace join-with right"
+                                        "shell_command": "~/.local/bin/aerospace join-with right"
                                     }
                                 ],
                                 "conditions": [
@@ -3969,7 +4041,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move up"
+                                        "shell_command": "~/.local/bin/aerospace move up"
                                     }
                                 ],
                                 "conditions": [
@@ -3993,7 +4065,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace join-with up"
+                                        "shell_command": "~/.local/bin/aerospace join-with up"
                                     }
                                 ],
                                 "conditions": [
@@ -4016,7 +4088,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move down"
+                                        "shell_command": "~/.local/bin/aerospace move down"
                                     }
                                 ],
                                 "conditions": [
@@ -4040,7 +4112,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace join-with down"
+                                        "shell_command": "~/.local/bin/aerospace join-with down"
                                     }
                                 ],
                                 "conditions": [
@@ -4063,7 +4135,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move left"
+                                        "shell_command": "~/.local/bin/aerospace move left"
                                     }
                                 ],
                                 "conditions": [
@@ -4087,7 +4159,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace join-with left"
+                                        "shell_command": "~/.local/bin/aerospace join-with left"
                                     }
                                 ],
                                 "conditions": [
@@ -4110,7 +4182,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move down"
+                                        "shell_command": "~/.local/bin/aerospace move down"
                                     }
                                 ],
                                 "conditions": [
@@ -4134,7 +4206,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace join-with down"
+                                        "shell_command": "~/.local/bin/aerospace join-with down"
                                     }
                                 ],
                                 "conditions": [
@@ -4157,7 +4229,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move up"
+                                        "shell_command": "~/.local/bin/aerospace move up"
                                     }
                                 ],
                                 "conditions": [
@@ -4181,7 +4253,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace join-with up"
+                                        "shell_command": "~/.local/bin/aerospace join-with up"
                                     }
                                 ],
                                 "conditions": [
@@ -4204,7 +4276,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move right"
+                                        "shell_command": "~/.local/bin/aerospace move right"
                                     }
                                 ],
                                 "conditions": [
@@ -4228,7 +4300,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace join-with right"
+                                        "shell_command": "~/.local/bin/aerospace join-with right"
                                     }
                                 ],
                                 "conditions": [
@@ -4246,7 +4318,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus --boundaries-action wrap-around-the-workspace dfs-next"
+                                        "shell_command": "~/.local/bin/aerospace focus --boundaries-action wrap-around-the-workspace dfs-next"
                                     }
                                 ],
                                 "conditions": [
@@ -4269,7 +4341,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus --boundaries-action wrap-around-the-workspace dfs-prev"
+                                        "shell_command": "~/.local/bin/aerospace focus --boundaries-action wrap-around-the-workspace dfs-prev"
                                     }
                                 ],
                                 "conditions": [
@@ -4292,7 +4364,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus --boundaries-action wrap-around-the-workspace dfs-next"
+                                        "shell_command": "~/.local/bin/aerospace focus --boundaries-action wrap-around-the-workspace dfs-next"
                                     }
                                 ],
                                 "conditions": [
@@ -4315,7 +4387,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus --boundaries-action wrap-around-the-workspace dfs-next"
+                                        "shell_command": "~/.local/bin/aerospace focus --boundaries-action wrap-around-the-workspace dfs-next"
                                     }
                                 ],
                                 "conditions": [
@@ -4356,7 +4428,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace workspace 1"
+                                        "shell_command": "~/.local/bin/aerospace workspace 1"
                                     }
                                 ],
                                 "conditions": [
@@ -4379,7 +4451,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move-node-to-workspace --focus-follows-window 1"
+                                        "shell_command": "~/.local/bin/aerospace move-node-to-workspace --focus-follows-window 1"
                                     }
                                 ],
                                 "conditions": [
@@ -4397,7 +4469,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace workspace 2"
+                                        "shell_command": "~/.local/bin/aerospace workspace 2"
                                     }
                                 ],
                                 "conditions": [
@@ -4420,7 +4492,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move-node-to-workspace --focus-follows-window 2"
+                                        "shell_command": "~/.local/bin/aerospace move-node-to-workspace --focus-follows-window 2"
                                     }
                                 ],
                                 "conditions": [
@@ -4438,7 +4510,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace workspace 3"
+                                        "shell_command": "~/.local/bin/aerospace workspace 3"
                                     }
                                 ],
                                 "conditions": [
@@ -4461,7 +4533,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move-node-to-workspace --focus-follows-window 3"
+                                        "shell_command": "~/.local/bin/aerospace move-node-to-workspace --focus-follows-window 3"
                                     }
                                 ],
                                 "conditions": [
@@ -4479,7 +4551,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace workspace 4"
+                                        "shell_command": "~/.local/bin/aerospace workspace 4"
                                     }
                                 ],
                                 "conditions": [
@@ -4502,7 +4574,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move-node-to-workspace --focus-follows-window 4"
+                                        "shell_command": "~/.local/bin/aerospace move-node-to-workspace --focus-follows-window 4"
                                     }
                                 ],
                                 "conditions": [
@@ -4520,7 +4592,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace workspace 5"
+                                        "shell_command": "~/.local/bin/aerospace workspace 5"
                                     }
                                 ],
                                 "conditions": [
@@ -4543,7 +4615,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move-node-to-workspace --focus-follows-window 5"
+                                        "shell_command": "~/.local/bin/aerospace move-node-to-workspace --focus-follows-window 5"
                                     }
                                 ],
                                 "conditions": [
@@ -4561,7 +4633,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace workspace 6"
+                                        "shell_command": "~/.local/bin/aerospace workspace 6"
                                     }
                                 ],
                                 "conditions": [
@@ -4584,7 +4656,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move-node-to-workspace --focus-follows-window 6"
+                                        "shell_command": "~/.local/bin/aerospace move-node-to-workspace --focus-follows-window 6"
                                     }
                                 ],
                                 "conditions": [
@@ -4602,7 +4674,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "printf '%s\\n' 1 2 3 4 5 6 | /opt/homebrew/bin/aerospace workspace --stdin prev"
+                                        "shell_command": "printf '%s\\n' 1 2 3 4 5 6 | ~/.local/bin/aerospace workspace --stdin prev"
                                     }
                                 ],
                                 "conditions": [
@@ -4625,7 +4697,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "printf '%s\\n' 1 2 3 4 5 6 | /opt/homebrew/bin/aerospace move-node-to-workspace --stdin --focus-follows-window prev"
+                                        "shell_command": "printf '%s\\n' 1 2 3 4 5 6 | ~/.local/bin/aerospace move-node-to-workspace --stdin --focus-follows-window prev"
                                     }
                                 ],
                                 "conditions": [
@@ -4643,7 +4715,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "printf '%s\\n' 1 2 3 4 5 6 | /opt/homebrew/bin/aerospace workspace --stdin next"
+                                        "shell_command": "printf '%s\\n' 1 2 3 4 5 6 | ~/.local/bin/aerospace workspace --stdin next"
                                     }
                                 ],
                                 "conditions": [
@@ -4666,7 +4738,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "printf '%s\\n' 1 2 3 4 5 6 | /opt/homebrew/bin/aerospace move-node-to-workspace --stdin --focus-follows-window next"
+                                        "shell_command": "printf '%s\\n' 1 2 3 4 5 6 | ~/.local/bin/aerospace move-node-to-workspace --stdin --focus-follows-window next"
                                     }
                                 ],
                                 "conditions": [
@@ -4689,7 +4761,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus-monitor --wrap-around prev"
+                                        "shell_command": "~/.local/bin/aerospace focus-monitor --wrap-around prev"
                                     }
                                 ],
                                 "conditions": [
@@ -4713,7 +4785,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move-node-to-monitor --wrap-around --focus-follows-window prev"
+                                        "shell_command": "~/.local/bin/aerospace move-node-to-monitor --wrap-around --focus-follows-window prev"
                                     }
                                 ],
                                 "conditions": [
@@ -4736,7 +4808,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus-monitor --wrap-around next"
+                                        "shell_command": "~/.local/bin/aerospace focus-monitor --wrap-around next"
                                     }
                                 ],
                                 "conditions": [
@@ -4760,7 +4832,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move-node-to-monitor --wrap-around --focus-follows-window next"
+                                        "shell_command": "~/.local/bin/aerospace move-node-to-monitor --wrap-around --focus-follows-window next"
                                     }
                                 ],
                                 "conditions": [
@@ -4784,7 +4856,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move-node-to-monitor --focus-follows-window 1"
+                                        "shell_command": "~/.local/bin/aerospace move-node-to-monitor --focus-follows-window 1"
                                     }
                                 ],
                                 "conditions": [
@@ -4808,7 +4880,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move-node-to-monitor --focus-follows-window 2"
+                                        "shell_command": "~/.local/bin/aerospace move-node-to-monitor --focus-follows-window 2"
                                     }
                                 ],
                                 "conditions": [
@@ -4832,7 +4904,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move-node-to-monitor --focus-follows-window 3"
+                                        "shell_command": "~/.local/bin/aerospace move-node-to-monitor --focus-follows-window 3"
                                     }
                                 ],
                                 "conditions": [
@@ -4850,7 +4922,53 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace macos-native-minimize"
+                                        "shell_command": "~/.local/bin/aerospace macos-native-minimize"
+                                    }
+                                ],
+                                "conditions": [
+                                    {
+                                        "type": "variable_if",
+                                        "name": "thumb",
+                                        "value": 1
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {
+                                    "key_code": "i",
+                                    "modifiers": {
+                                        "mandatory": [
+                                            "command"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "shell_command": "~/bin/mac-jump unminimise"
+                                    }
+                                ],
+                                "conditions": [
+                                    {
+                                        "type": "variable_if",
+                                        "name": "thumb",
+                                        "value": 1
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {
+                                    "key_code": "i",
+                                    "modifiers": {
+                                        "mandatory": [
+                                            "control"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "shell_command": "~/bin/mac-jump unminimise"
                                     }
                                 ],
                                 "conditions": [
@@ -4935,7 +5053,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace fullscreen"
+                                        "shell_command": "~/.local/bin/aerospace fullscreen"
                                     }
                                 ],
                                 "conditions": [
@@ -4958,7 +5076,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace fullscreen"
+                                        "shell_command": "~/.local/bin/aerospace fullscreen"
                                     }
                                 ],
                                 "conditions": [
@@ -4976,7 +5094,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace layout floating tiling"
+                                        "shell_command": "~/.local/bin/aerospace layout floating tiling"
                                     }
                                 ],
                                 "conditions": [
@@ -4994,7 +5112,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace layout floating tiling"
+                                        "shell_command": "~/.local/bin/aerospace layout floating tiling"
                                     }
                                 ],
                                 "conditions": [
@@ -5012,7 +5130,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace close"
+                                        "shell_command": "~/.local/bin/aerospace close"
                                     }
                                 ],
                                 "conditions": [
@@ -5038,7 +5156,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace close"
+                                        "shell_command": "~/.local/bin/aerospace close"
                                     }
                                 ],
                                 "conditions": [
@@ -5069,7 +5187,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace close --quit-if-last-window"
+                                        "shell_command": "~/.local/bin/aerospace close --quit-if-last-window"
                                     }
                                 ],
                                 "conditions": [
@@ -5100,7 +5218,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace close --quit-if-last-window"
+                                        "shell_command": "~/.local/bin/aerospace close --quit-if-last-window"
                                     }
                                 ],
                                 "conditions": [
@@ -5131,7 +5249,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace close --quit-if-last-window"
+                                        "shell_command": "~/.local/bin/aerospace close --quit-if-last-window"
                                     }
                                 ],
                                 "conditions": [
@@ -5162,7 +5280,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace close --quit-if-last-window"
+                                        "shell_command": "~/.local/bin/aerospace close --quit-if-last-window"
                                     }
                                 ],
                                 "conditions": [
@@ -5497,6 +5615,7 @@
                                         "key_code": "4",
                                         "modifiers": [
                                             "command",
+                                            "control",
                                             "shift"
                                         ]
                                     }
@@ -5532,6 +5651,7 @@
                                         "key_code": "4",
                                         "modifiers": [
                                             "command",
+                                            "control",
                                             "shift"
                                         ]
                                     }
@@ -5567,6 +5687,7 @@
                                         "key_code": "4",
                                         "modifiers": [
                                             "command",
+                                            "control",
                                             "shift"
                                         ]
                                     }
@@ -5602,6 +5723,7 @@
                                         "key_code": "4",
                                         "modifiers": [
                                             "command",
+                                            "control",
                                             "shift"
                                         ]
                                     }
@@ -5634,7 +5756,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "screencapture -iWo \"$HOME/Desktop/Screenshot $(date '+%F at %H.%M.%S').png\""
+                                        "shell_command": "screencapture -icWo"
                                     }
                                 ],
                                 "conditions": [
@@ -5665,7 +5787,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "screencapture -iWo \"$HOME/Desktop/Screenshot $(date '+%F at %H.%M.%S').png\""
+                                        "shell_command": "screencapture -icWo"
                                     }
                                 ],
                                 "conditions": [
@@ -5696,7 +5818,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "screencapture -iWo \"$HOME/Desktop/Screenshot $(date '+%F at %H.%M.%S').png\""
+                                        "shell_command": "screencapture -icWo"
                                     }
                                 ],
                                 "conditions": [
@@ -5727,7 +5849,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "screencapture -iWo \"$HOME/Desktop/Screenshot $(date '+%F at %H.%M.%S').png\""
+                                        "shell_command": "screencapture -icWo"
                                     }
                                 ],
                                 "conditions": [
@@ -7478,7 +7600,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus left"
+                                        "shell_command": "~/.local/bin/aerospace focus left"
                                     }
                                 ],
                                 "conditions": [
@@ -7496,7 +7618,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus down"
+                                        "shell_command": "~/.local/bin/aerospace focus down"
                                     }
                                 ],
                                 "conditions": [
@@ -7514,7 +7636,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus up"
+                                        "shell_command": "~/.local/bin/aerospace focus up"
                                     }
                                 ],
                                 "conditions": [
@@ -7532,7 +7654,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace focus right"
+                                        "shell_command": "~/.local/bin/aerospace focus right"
                                     }
                                 ],
                                 "conditions": [
@@ -7550,7 +7672,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move left"
+                                        "shell_command": "~/.local/bin/aerospace move left"
                                     }
                                 ],
                                 "conditions": [
@@ -7573,7 +7695,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace join-with left"
+                                        "shell_command": "~/.local/bin/aerospace join-with left"
                                     }
                                 ],
                                 "conditions": [
@@ -7591,7 +7713,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move right"
+                                        "shell_command": "~/.local/bin/aerospace move right"
                                     }
                                 ],
                                 "conditions": [
@@ -7614,7 +7736,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace join-with right"
+                                        "shell_command": "~/.local/bin/aerospace join-with right"
                                     }
                                 ],
                                 "conditions": [
@@ -7632,7 +7754,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move up"
+                                        "shell_command": "~/.local/bin/aerospace move up"
                                     }
                                 ],
                                 "conditions": [
@@ -7655,7 +7777,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace join-with up"
+                                        "shell_command": "~/.local/bin/aerospace join-with up"
                                     }
                                 ],
                                 "conditions": [
@@ -7673,7 +7795,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace move down"
+                                        "shell_command": "~/.local/bin/aerospace move down"
                                     }
                                 ],
                                 "conditions": [
@@ -7696,7 +7818,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace join-with down"
+                                        "shell_command": "~/.local/bin/aerospace join-with down"
                                     }
                                 ],
                                 "conditions": [
@@ -7719,7 +7841,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width -50"
+                                        "shell_command": "~/bin/mac-jump resize width -50"
                                     }
                                 ],
                                 "conditions": [
@@ -7742,7 +7864,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width -50"
+                                        "shell_command": "~/bin/mac-jump resize width -50"
                                     }
                                 ],
                                 "conditions": [
@@ -7766,7 +7888,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width -200"
+                                        "shell_command": "~/bin/mac-jump resize width -200"
                                     }
                                 ],
                                 "conditions": [
@@ -7790,7 +7912,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width -200"
+                                        "shell_command": "~/bin/mac-jump resize width -200"
                                     }
                                 ],
                                 "conditions": [
@@ -7813,7 +7935,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width +50"
+                                        "shell_command": "~/bin/mac-jump resize width +50"
                                     }
                                 ],
                                 "conditions": [
@@ -7836,7 +7958,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width +50"
+                                        "shell_command": "~/bin/mac-jump resize width +50"
                                     }
                                 ],
                                 "conditions": [
@@ -7860,7 +7982,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width +200"
+                                        "shell_command": "~/bin/mac-jump resize width +200"
                                     }
                                 ],
                                 "conditions": [
@@ -7884,7 +8006,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize width +200"
+                                        "shell_command": "~/bin/mac-jump resize width +200"
                                     }
                                 ],
                                 "conditions": [
@@ -7907,7 +8029,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height -50"
+                                        "shell_command": "~/bin/mac-jump resize height -50"
                                     }
                                 ],
                                 "conditions": [
@@ -7930,7 +8052,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height -50"
+                                        "shell_command": "~/bin/mac-jump resize height -50"
                                     }
                                 ],
                                 "conditions": [
@@ -7954,7 +8076,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height -200"
+                                        "shell_command": "~/bin/mac-jump resize height -200"
                                     }
                                 ],
                                 "conditions": [
@@ -7978,7 +8100,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height -200"
+                                        "shell_command": "~/bin/mac-jump resize height -200"
                                     }
                                 ],
                                 "conditions": [
@@ -8001,7 +8123,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height +50"
+                                        "shell_command": "~/bin/mac-jump resize height +50"
                                     }
                                 ],
                                 "conditions": [
@@ -8024,7 +8146,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height +50"
+                                        "shell_command": "~/bin/mac-jump resize height +50"
                                     }
                                 ],
                                 "conditions": [
@@ -8048,7 +8170,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height +200"
+                                        "shell_command": "~/bin/mac-jump resize height +200"
                                     }
                                 ],
                                 "conditions": [
@@ -8072,7 +8194,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace resize height +200"
+                                        "shell_command": "~/bin/mac-jump resize height +200"
                                     }
                                 ],
                                 "conditions": [
@@ -8090,7 +8212,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace fullscreen"
+                                        "shell_command": "~/.local/bin/aerospace fullscreen"
                                     }
                                 ],
                                 "conditions": [
@@ -8108,7 +8230,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace layout tiles horizontal vertical"
+                                        "shell_command": "~/.local/bin/aerospace layout tiles horizontal vertical"
                                     }
                                 ],
                                 "conditions": [
@@ -8134,7 +8256,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace layout tiles horizontal vertical"
+                                        "shell_command": "~/.local/bin/aerospace layout tiles horizontal vertical"
                                     }
                                 ],
                                 "conditions": [
@@ -8160,7 +8282,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace layout accordion horizontal vertical"
+                                        "shell_command": "~/.local/bin/aerospace layout accordion horizontal vertical"
                                     }
                                 ],
                                 "conditions": [
@@ -8186,7 +8308,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace layout accordion horizontal vertical"
+                                        "shell_command": "~/.local/bin/aerospace layout accordion horizontal vertical"
                                     }
                                 ],
                                 "conditions": [
@@ -8212,7 +8334,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace layout floating tiling"
+                                        "shell_command": "~/.local/bin/aerospace layout floating tiling"
                                     }
                                 ],
                                 "conditions": [
@@ -8238,7 +8360,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace layout floating tiling"
+                                        "shell_command": "~/.local/bin/aerospace layout floating tiling"
                                     }
                                 ],
                                 "conditions": [
@@ -8264,7 +8386,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace balance-sizes"
+                                        "shell_command": "~/.local/bin/aerospace balance-sizes"
                                     }
                                 ],
                                 "conditions": [
@@ -8282,7 +8404,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace flatten-workspace-tree"
+                                        "shell_command": "~/.local/bin/aerospace flatten-workspace-tree"
                                     }
                                 ],
                                 "conditions": [
@@ -8290,6 +8412,58 @@
                                         "type": "variable_if",
                                         "name": "reorganise",
                                         "value": 1
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {
+                                    "key_code": "s"
+                                },
+                                "to": [
+                                    {
+                                        "shell_command": "~/bin/mac-jump swap"
+                                    }
+                                ],
+                                "conditions": [
+                                    {
+                                        "type": "variable_if",
+                                        "name": "reorganise",
+                                        "value": 1
+                                    },
+                                    {
+                                        "type": "device_unless",
+                                        "identifiers": [
+                                            {
+                                                "is_built_in_keyboard": true
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {
+                                    "key_code": "a"
+                                },
+                                "to": [
+                                    {
+                                        "shell_command": "~/bin/mac-jump swap"
+                                    }
+                                ],
+                                "conditions": [
+                                    {
+                                        "type": "variable_if",
+                                        "name": "reorganise",
+                                        "value": 1
+                                    },
+                                    {
+                                        "type": "device_if",
+                                        "identifiers": [
+                                            {
+                                                "is_built_in_keyboard": true
+                                            }
+                                        ]
                                     }
                                 ]
                             },
@@ -8305,7 +8479,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace layout --root h_tiles"
+                                        "shell_command": "~/.local/bin/aerospace layout --root h_tiles"
                                     }
                                 ],
                                 "conditions": [
@@ -8328,7 +8502,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "/opt/homebrew/bin/aerospace layout --root v_tiles"
+                                        "shell_command": "~/.local/bin/aerospace layout --root v_tiles"
                                     }
                                 ],
                                 "conditions": [
