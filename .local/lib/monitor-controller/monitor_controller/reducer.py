@@ -1061,6 +1061,36 @@ def _classify_observation(state: State, observation: CanonicalObservation) -> De
     return _enter_wait(state, now_ms)
 
 
+def _timed_out_without_change(state: State, observation: CanonicalObservation) -> bool:
+    """Return whether a timed-out sample leaves the running proof standing.
+
+    A hung X query proves nothing about the display, so ignore that sample
+    rather than restart the stability wait (dc-btmz). The last valid sample
+    stays on record, and only another valid one matching it can finalize.
+    An action awaiting dispatch still takes the cancelling path.
+    """
+    prior = state.latest_observation
+    return (
+        state.phase is ControllerPhase.VERIFYING
+        and state.verify_since_ms is not None
+        and observation.invalidity_reason
+        is ObservationInvalidityReason.COMMAND_TIMED_OUT
+        and prior is not None
+        and observation.event_generation == state.event_generation
+        and observation.physical_token == prior.physical_token
+        and not any(
+            action is not None
+            and action.lifecycle in {ActionLifecycle.ADMITTED, ActionLifecycle.STOPPING}
+            for action in (
+                state.probe,
+                state.application,
+                state.preparation,
+                state.finalization,
+            )
+        )
+    )
+
+
 def _observe(state: State, event: ObservationCompleted) -> Decision:
     observation = event.observation
     now_ms = observation.observed_at_ms
@@ -1071,6 +1101,8 @@ def _observe(state: State, event: ObservationCompleted) -> Decision:
         or observation.event_generation < state.event_generation
     ):
         return _no_op(state)
+    if _timed_out_without_change(state, observation):
+        return _schedule(state, now_ms + 1_000)
     unavailable_reasons = {
         ObservationInvalidityReason.COMMAND_TIMED_OUT,
         ObservationInvalidityReason.PARSE_FAILED,

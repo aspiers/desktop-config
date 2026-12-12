@@ -12,7 +12,7 @@ from typing import cast
 import pytest
 
 from monitor_controller.codec import MAX_TOMBSTONES, encode_state
-from monitor_controller.invariants import NUMBERED_INVARIANTS
+from monitor_controller.invariants import NUMBERED_INVARIANTS, PROFILE_STABILITY_MS
 from monitor_controller.model import (
     ACTION_TOMBSTONE_RETENTION_LIMIT,
     ActionId,
@@ -23,6 +23,7 @@ from monitor_controller.model import (
     ApplicationDispatched,
     ApplicationFinished,
     ApplyProfile,
+    CanonicalObservation,
     ControllerPhase,
     ControllerStarted,
     DispatchRejected,
@@ -32,16 +33,19 @@ from monitor_controller.model import (
     EventGeneration,
     EventMetadata,
     FinalizationFinished,
+    FinalizeDesktop,
     ObservationCompleted,
     ObservationGeneration,
     ObservationInvalidityReason,
     ObservationKey,
     ObservationValidity,
+    PhysicalToken,
     PreparationAction,
     PreparationFinished,
     ProbeFinished,
     RequestObservation,
     RequestPlan,
+    Schedule,
     State,
     StopAction,
     WorkerCancellationAcknowledged,
@@ -435,6 +439,113 @@ def test_running_preparation_retains_exclusion_across_temporary_edid_absence() -
     assert prepared.lifecycle is ActionLifecycle.COMPLETED
     assert accepted.state.preparation_state.value == "prepared"
     assert accepted.state.verify_since_ms == restored.observed_at_ms
+
+
+def _timed_out_after(exact: CanonicalObservation) -> CanonicalObservation:
+    return replace(
+        exact,
+        observed_at_ms=exact.observed_at_ms + 1_000,
+        observation_generation=ObservationGeneration(
+            exact.observation_generation.value + 1
+        ),
+        exact_profile=None,
+        validity=ObservationValidity.INVALID,
+        invalidity_reason=ObservationInvalidityReason.COMMAND_TIMED_OUT,
+        observation_key=ObservationKey("timed-out"),
+    )
+
+
+def test_timed_out_observation_does_not_restart_the_stability_proof() -> None:
+    """Replay the 2026-12-12 undock: one hung X query cost a second 4 s wait."""
+    state = _scenario_state(
+        "production_prepare_pending_preparing_prepared",
+        ControllerPhase.VERIFYING,
+        ActionLifecycle.DISPATCHED,
+    )
+    action = state.preparation
+    exact = state.latest_observation
+    since = state.verify_since_ms
+    assert action is not None
+    assert exact is not None
+    assert since is not None
+    timed_out = _timed_out_after(exact)
+
+    held = reduce(
+        state,
+        ObservationCompleted(
+            EventMetadata(timed_out.observed_at_ms, state.boot_id), timed_out
+        ),
+    )
+
+    assert held.state.phase is ControllerPhase.VERIFYING
+    assert held.state.verify_since_ms == since
+    assert held.state.latest_observation == exact
+    assert held.effects == (Schedule(timed_out.observed_at_ms + 1_000),)
+
+    finished = reduce(
+        held.state,
+        PreparationFinished(
+            EventMetadata(timed_out.observed_at_ms + 1, state.boot_id),
+            action.action_id,
+            WorkerOutcome.SUCCEEDED,
+            0,
+            action.plan_hash,
+        ),
+    )
+    assert not any(isinstance(item, FinalizeDesktop) for item in finished.effects)
+    recovered = replace(
+        exact,
+        observed_at_ms=since + PROFILE_STABILITY_MS,
+        observation_generation=ObservationGeneration(
+            timed_out.observation_generation.value + 1
+        ),
+    )
+    ready = reduce(
+        finished.state,
+        ObservationCompleted(
+            EventMetadata(recovered.observed_at_ms, state.boot_id), recovered
+        ),
+    )
+
+    assert ready.state.phase is ControllerPhase.FINALIZE_PENDING
+    assert any(isinstance(item, FinalizeDesktop) for item in ready.effects)
+
+
+@pytest.mark.parametrize("change", ["event", "token", "reason"])
+def test_invalid_observation_with_any_change_restarts_the_stability_proof(
+    change: str,
+) -> None:
+    state = _scenario_state(
+        "production_prepare_pending_preparing_prepared",
+        ControllerPhase.VERIFYING,
+        ActionLifecycle.DISPATCHED,
+    )
+    exact = state.latest_observation
+    assert exact is not None
+    invalid = _timed_out_after(exact)
+    if change == "event":
+        generation = EventGeneration(exact.event_generation.value + 1)
+        invalid = replace(
+            invalid,
+            begin_event_generation=generation,
+            end_event_generation=generation,
+        )
+    elif change == "token":
+        invalid = replace(invalid, physical_token=PhysicalToken("changed"))
+    else:
+        invalid = replace(
+            invalid, invalidity_reason=ObservationInvalidityReason.PARSE_FAILED
+        )
+
+    decision = reduce(
+        state,
+        ObservationCompleted(
+            EventMetadata(invalid.observed_at_ms, state.boot_id), invalid
+        ),
+    )
+
+    assert decision.state.phase is ControllerPhase.DISCOVER_FAST
+    assert decision.state.verify_since_ms is None
 
 
 def _preparing_state_with_connected_disabled_output() -> tuple[

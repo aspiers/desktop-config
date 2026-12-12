@@ -368,6 +368,7 @@ prevents action until re-probed.
 | `APPLY_FAILED` | Same evidence | Report only; never repeat side effects automatically | `APPLY_FAILED` |
 | `APPLY_FAILED` | Genuinely changed target/evidence | Clear terminal context and classify anew | `DISCOVER_FAST` |
 | `VERIFYING` | Event, contradiction, inactive/extra output, or no longer current | Reset proof; stop keyed preparation on contradiction | `DISCOVER_FAST` |
+| `VERIFYING` | Sample timed out; event generation and physical token unchanged; no action awaiting dispatch or stopping | Ignore the sample; keep the last valid one and the proof; re-observe in 1s | `VERIFYING` |
 | `VERIFYING` | Startup baseline adoption | Forbid planning/preparation; continue proof only | `VERIFYING` |
 | `VERIFYING` | Exact plausible changed target; no plan for current input key | Persist keyed planning admission | `VERIFYING` + `PLAN_PENDING` |
 | `VERIFYING` + `PLAN_PENDING` | Planning task accepted | Persist task identity | `VERIFYING` + `PLANNING` |
