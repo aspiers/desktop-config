@@ -56,6 +56,12 @@
   [FocusProtection]	{Deny, Refuse}
   [Sticky]	{yes}
 [end]
+# Beeper's popovers, such as the toolbar shown on selecting text, are separate
+# windows which ask not to be focused via _NET_WM_USER_TIME, but Fluxbox ignores
+# that.  Not Deny, because some popovers do request focus.
+[transient] (name=beeper)
+  [FocusProtection]	{Refuse}
+[end]
 [app] (title=Telegram)
   [Deco]	{0x5e0}
 [end]

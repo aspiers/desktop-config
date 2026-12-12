@@ -165,6 +165,12 @@ def test_agent_browser_lands_on_the_laptop_in_both_external_layouts(
     assert "[FocusProtection]\t{Deny, Refuse}" in block
 
 
+def test_beeper_popovers_do_not_take_focus_when_shown() -> None:
+    rendered = _tracked_apps("celtic", 0)
+    block = rendered.split("[transient] (name=beeper)\n")[1].split("[end]")[0]
+    assert block == "  [FocusProtection]\t{Refuse}\n"
+
+
 def test_new_btop_never_opens_on_the_hiding_workspace() -> None:
     rendered = _tracked_apps("celtic", 0)
     block = rendered.split("(Title=btop|")[1].split("[end]")[0]
