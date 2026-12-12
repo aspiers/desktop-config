@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import subprocess
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
@@ -90,6 +91,7 @@ from monitor_controller.workers.finalize import (
     BluetoothctlConnectionProbe,
     CaptureTrayDiagnostics,
     DeferredCancellation,
+    FileSystemdFinalizationFence,
     FinalizationFence,
     FinalizeCommandResult,
     FinalizeCommands,
@@ -552,6 +554,56 @@ def _execute(  # noqa: PLR0913, PLR0917
         fence=fence,
         cancellation=DeferredCancellation() if cancellation is None else cancellation,
     )
+
+
+@pytest.mark.parametrize(
+    ("units", "error"),
+    [
+        ({_FINALIZE_UNIT: "activating", _PREPARE_UNIT: "failed"}, None),
+        ({_FINALIZE_UNIT: "activating", _PREPARE_UNIT: "active"}, "remains active"),
+        ({_FINALIZE_UNIT: "activating", _PREPARE_UNIT: "novel"}, "unknown manager"),
+        ({_PREPARE_UNIT: "failed"}, "finalizer unit is not active"),
+        ({_FINALIZE_UNIT: "inactive"}, "finalizer unit is not active"),
+        (None, "cannot query"),
+    ],
+)
+def test_mutator_fence_asks_the_manager_once_however_many_actions_ran(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    units: dict[str, str] | None,
+    error: str | None,
+) -> None:
+    """One process per past action cost 6 s a relayout after five days up."""
+    tree = RootedSysfsReader(_sysfs_tree(tmp_path / "sysfs"))
+    startup, _store, _plans, _bundle = _startup(tmp_path, tree, _FakeCommands())
+    calls: list[tuple[str, ...]] = []
+
+    def systemctl(
+        command: tuple[str, ...], **_options: object
+    ) -> subprocess.CompletedProcess[str]:
+        calls.append(command)
+        if units is None:
+            raise subprocess.CalledProcessError(1, command)
+        listing = "".join(
+            f"{unit} loaded {state} dead Keyed worker\n"
+            for unit, state in units.items()
+        )
+        return subprocess.CompletedProcess(command, 0, listing, "")
+
+    monkeypatch.setattr(finalize_module.subprocess, "run", systemctl)
+    fence = FileSystemdFinalizationFence(
+        generation_file=tmp_path / "event-generation", environment={}
+    )
+
+    if error is None:
+        fence.assert_no_other_mutator(startup.request)
+    else:
+        with pytest.raises(WorkerStartupError, match=error):
+            fence.assert_no_other_mutator(startup.request)
+
+    assert len(calls) == 1
+    for kind in ("probe", "apply", "prepare", "finalize"):
+        assert f"monitor-{kind}@*.service" in calls[0]
 
 
 def test_healthy_panel_requires_in_place_restart_and_skips_panel_restart(

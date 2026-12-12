@@ -52,7 +52,6 @@ from monitor_controller.runtime.dispatcher import (
 )
 from monitor_controller.runtime.persistence import AtomicStateStore, StateNamespace
 from monitor_controller.runtime.recovery import RecoveryResult, WorkerNamespaceSnapshot
-from monitor_controller.runtime.transactions import TransactionStore
 from monitor_controller.workers.finalize import FileSystemdFinalizationFence
 
 _STOP_MARKER = "stop here"
@@ -1163,16 +1162,8 @@ class TestGenerationFencePublisher:
         publisher = GenerationFencePublisher(path)
         publisher.publish(EventGeneration(42))
 
-        store = TransactionStore(tmp_path / "transactions")
-        try:
-            fence = FileSystemdFinalizationFence(
-                generation_file=path,
-                transaction_store=store,
-                environment={},
-            )
-            assert fence.current_event_generation() == EventGeneration(42)
-        finally:
-            store.close()
+        fence = FileSystemdFinalizationFence(generation_file=path, environment={})
+        assert fence.current_event_generation() == EventGeneration(42)
         assert path.read_bytes() == b"42\n"
         assert (path.stat().st_mode & 0o777) == 0o600
 

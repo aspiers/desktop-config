@@ -14,7 +14,7 @@ import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from subprocess import TimeoutExpired
+from subprocess import SubprocessError
 from typing import TYPE_CHECKING, Final, Protocol, final
 
 from monitor_controller.desktop.panel import (
@@ -57,7 +57,10 @@ from monitor_controller.runtime.commands import (
     CommandRunner,
 )
 from monitor_controller.runtime.journal import service_logger
-from monitor_controller.runtime.systemd import escape_unit_instance
+from monitor_controller.runtime.systemd import (
+    DEFAULT_UNIT_TEMPLATES,
+    escape_unit_instance,
+)
 from monitor_controller.runtime.transactions import (
     BoundRecordKind,
     TransactionProtocolError,
@@ -115,6 +118,10 @@ _ACTIVE_UNIT_STATES: Final = frozenset(
     {"active", "activating", "deactivating", "reloading"}
 )
 _SAFE_INACTIVE_UNIT_STATES: Final = frozenset({"failed", "inactive"})
+_WORKER_UNIT_PATTERNS: Final = tuple(
+    template.replace("@.service", "@*.service")
+    for template in DEFAULT_UNIT_TEMPLATES.values()
+)
 _DIAGNOSTIC_COMPONENT = re.compile(r"^[A-Za-z0-9+_.-]+$")
 
 if TYPE_CHECKING:
@@ -582,14 +589,12 @@ class FileSystemdFinalizationFence:
         self,
         *,
         generation_file: Path,
-        transaction_store: TransactionStore,
         environment: Mapping[str, str] | None = None,
     ) -> None:
-        """Bind the exact generation record and transaction namespace."""
+        """Bind the exact generation record and user-manager environment."""
         if not generation_file.is_absolute():
             raise ValueError("event generation fence path must be absolute")
         self._generation_file = generation_file
-        self._store = transaction_store
         values = os.environ if environment is None else environment
         self._environment = {
             key: value
@@ -627,48 +632,40 @@ class FileSystemdFinalizationFence:
 
     def assert_no_other_mutator(self, request: TransactionRequest) -> None:
         """Require manager visibility and no other active typed mutation unit."""
-        own_state = self._unit_state(request.unit_name, absent_is_safe=False)
-        if own_state not in _ACTIVE_UNIT_STATES:
+        states = self._worker_unit_states()
+        if states.pop(request.unit_name, None) not in _ACTIVE_UNIT_STATES:
             _stale("finalizer unit is not active in the user manager")
-        for directory in self._store.action_directories():
-            try:
-                action_id = parse_action_id(directory.name)
-                other = self._store.read_request(action_id)
-            except (OSError, TransactionProtocolError) as error:
-                _stale(f"cannot inspect display-mutator exclusion: {error}")
-            if other.action_id == request.action_id:
-                continue
-            state = self._unit_state(other.unit_name, absent_is_safe=True)
+        for unit, state in states.items():
             if state in _ACTIVE_UNIT_STATES:
-                _stale(f"another display mutator remains active: {other.unit_name}")
-            if state not in _SAFE_INACTIVE_UNIT_STATES and state != "absent":
-                _stale(f"display mutator has unknown manager state: {other.unit_name}")
+                _stale(f"another display mutator remains active: {unit}")
+            if state not in _SAFE_INACTIVE_UNIT_STATES:
+                _stale(f"display mutator has unknown manager state: {unit}")
 
-    def _unit_state(self, unit: str, *, absent_is_safe: bool) -> str:
+    def _worker_unit_states(self) -> dict[str, str]:
+        # One query for every loaded worker. Asking about each past action in
+        # turn made this check slower with every relayout since boot (dc-765p).
         try:
             completed = subprocess.run(  # noqa: S603
                 (
                     "/usr/bin/systemctl",
                     "--user",
-                    "show",
-                    unit,
-                    "--property=ActiveState",
-                    "--value",
+                    "list-units",
+                    "--all",
+                    "--full",
+                    "--plain",
+                    "--no-legend",
+                    *_WORKER_UNIT_PATTERNS,
                 ),
-                check=False,
+                check=True,
                 capture_output=True,
                 env=self._environment,
                 text=True,
                 timeout=5,
             )
-        except (OSError, TimeoutExpired) as error:
+            rows = [line.split() for line in completed.stdout.splitlines()]
+            return {row[0]: row[2] for row in rows}
+        except (OSError, SubprocessError, IndexError) as error:
             _stale(f"cannot query user-manager mutator state: {error}")
-        value = completed.stdout.strip()
-        if completed.returncode == 0 and value:
-            return value
-        if absent_is_safe and completed.returncode != 0:
-            return "absent"
-        return _stale(f"cannot prove user-manager state for {unit}")
 
 
 @dataclass(slots=True)
@@ -725,10 +722,7 @@ def run_finalize_worker(  # noqa: PLR0913
     selected_tree = RootedSysfsReader(sysfs_root) if drm_tree is None else drm_tree
     selected_store = AtomicPlanStore(plan_root) if plan_store is None else plan_store
     selected_fence = (
-        FileSystemdFinalizationFence(
-            generation_file=event_generation_file,
-            transaction_store=startup.store,
-        )
+        FileSystemdFinalizationFence(generation_file=event_generation_file)
         if fence is None
         else fence
     )
