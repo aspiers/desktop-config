@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# Run Slack without its routine messages flooding the journal, where bursts
+# of them trip journald's rate limit and lose other programs' output. Slack
+# still writes everything to ~/.config/Slack/logs/default/. Its --logLevel
+# option isn't used because that would thin out those files too.
+
+# A message's details follow as JSON lines, so drop those with it. Anything
+# else, such as Chromium's own errors, passes through.
+drop_routine='
+    /^\[[^]]+\] (info|debug): /  { dropping = 1; next }
+    dropping && /^([][{} \t]|$)/ && !/^\[[^]]+[]:]/ { next }
+    { dropping = 0; print; fflush() }
+'
+
+exec "${SLACK_BIN:-/usr/bin/slack}" "$@" > >(exec gawk "$drop_routine") 2>&1

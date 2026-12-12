@@ -1,0 +1,51 @@
+#!/bin/bash
+
+set -euo pipefail
+
+repo=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$repo/tmp/test-slack
+mkdir -p "$tmp"
+
+cat > "$tmp/slack" <<'STUB'
+#!/bin/bash
+echo "args: $*"
+cat <<'LOG'
+[12/11/26, 18:03:01:100] info: Store: UPSERT {
+  "ids": [
+    1
+  ],
+  "versionId": 2
+}
+[12/11/26, 18:03:01:200] info: list 
+[
+  "a"
+]
+
+[12/11/26, 18:03:01:300] warn: kept {
+  "detail": 1
+}
+[12/11/26, 18:03:01:400] debug: dropped
+[123:1211/145329.604654:ERROR:media/audio.cc:1] pa_operation is nullptr.
+[12/11/26, 18:03:01:500] info: dropped
+(slack:123): Gtk-WARNING **: kept
+LOG
+echo "[12/11/26, 18:03:01:600] error: kept from stderr" >&2
+STUB
+chmod +x "$tmp/slack"
+
+expected='args: --flag two words
+[12/11/26, 18:03:01:300] warn: kept {
+  "detail": 1
+}
+[123:1211/145329.604654:ERROR:media/audio.cc:1] pa_operation is nullptr.
+(slack:123): Gtk-WARNING **: kept
+[12/11/26, 18:03:01:600] error: kept from stderr'
+# The pipe makes the shell wait for the filter, which outlives Slack.
+actual=$(SLACK_BIN=$tmp/slack "$repo/bin/slack" --flag "two words" | cat)
+
+if [[ $actual != "$expected" ]]; then
+    echo "not ok - unexpected output:" >&2
+    diff <(echo "$expected") <(echo "$actual") >&2
+    exit 1
+fi
+echo "ok - info and debug messages are dropped, everything else is kept"
