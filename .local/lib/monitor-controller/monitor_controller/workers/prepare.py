@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import time
 from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -449,6 +450,7 @@ def execute_preparation(
         if bundle is None:
             _stale("staged plan was not validated before preparation")
         for index, action in enumerate(bundle.plan.prepare_actions):
+            guard_started = time.monotonic()
             if index:
                 bundle = _validate_boundary(startup, plan_store, drm_tree, commands)
                 sample_exact_desktop_topology(
@@ -462,7 +464,17 @@ def execute_preparation(
                 )
             _raise_if_cancelled(startup)
             operation = _operation(bundle, action.kind)
+            step_started = time.monotonic()
             result = commands.apply(operation)
+            # The guard is timed apart from the step because a stalled X
+            # server shows up in its queries instead (dc-h83m).
+            _JOURNAL.info(
+                "PREPARE_STEP action=%s step=%s guard_ms=%d ms=%d",
+                startup.request.action_id.value,
+                action.kind.value,
+                1000 * (step_started - guard_started),
+                1000 * (time.monotonic() - step_started),
+            )
             if result.timed_out:
                 return WorkerExecution(
                     ActionLifecycle.TIMED_OUT,

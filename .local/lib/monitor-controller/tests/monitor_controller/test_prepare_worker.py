@@ -307,6 +307,7 @@ def _execute(
 
 def test_exact_plan_actions_run_in_order_with_fresh_guards_and_bound_result(
     tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     tree = RootedSysfsReader(_sysfs_tree(tmp_path / "sysfs"))
     commands = _FakeCommands()
@@ -332,6 +333,10 @@ def test_exact_plan_actions_run_in_order_with_fresh_guards_and_bound_result(
     assert dpi.intent == bundle.plan.dpi
     assert emacs.intent == bundle.plan.emacs
     assert len(commands.read_calls) == 2 * len(bundle.plan.prepare_actions)
+    steps = [item for item in caplog.messages if item.startswith("PREPARE_STEP ")]
+    assert [item.split("step=")[1].split()[0] for item in steps] == [
+        item.kind.value for item in bundle.plan.prepare_actions
+    ]
     result = store.read_result(_PREPARE_ACTION)
     assert result.outcome is ActionLifecycle.COMPLETED
     assert result.plan_hash == hash_plan_bundle(bundle)
