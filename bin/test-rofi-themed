@@ -1,0 +1,63 @@
+#!/bin/bash
+
+# Apps launched from rofi must not inherit the rofi-themed journal label.
+# Drives a real rofi on a private X display, with only systemd-run stubbed.
+
+set -euo pipefail
+
+repo=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$repo/tmp/test-rofi-themed
+mkdir -p "$tmp/bin" "$tmp/data/applications" "$tmp/runtime"
+
+cat > "$tmp/bin/systemd-run" <<'STUB'
+#!/bin/bash
+printf '%s\n' "$@" > "$ROFI_TEST_ARGS.part"
+mv "$ROFI_TEST_ARGS.part" "$ROFI_TEST_ARGS"
+STUB
+chmod +x "$tmp/bin/systemd-run"
+ln -sf "$repo/bin/fluxbox-shell" "$tmp/bin/fluxbox-shell"
+
+Xvfb -displayfd 3 -screen 0 800x600x24 3> "$tmp/display" 2>/dev/null &
+xvfb_pid=$!
+trap 'kill "$xvfb_pid"' EXIT
+for _ in $(seq 1 50); do
+    [[ -s $tmp/display ]] && break
+    sleep 0.1
+done
+DISPLAY=:$(<"$tmp/display")
+[[ $DISPLAY != : ]] || { echo "not ok - Xvfb did not start" >&2; exit 1; }
+export DISPLAY PATH="$tmp/bin:$PATH" ROFI_TEST_ARGS="$tmp/args"
+export XDG_DATA_HOME="$tmp/data" XDG_DATA_DIRS="$tmp/none"
+export XDG_CACHE_HOME="$tmp" XDG_RUNTIME_DIR="$tmp/runtime"
+
+# check NAME TERMINAL EXPECTED-LABEL EXPECTED-COMMAND
+check () {
+    : > "$ROFI_TEST_ARGS"
+    cat > "$tmp/data/applications/probe.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Probe
+Terminal=$2
+Exec=/opt/fakeapp --flag "two words" "it's" %U
+DESKTOP
+    timeout 10 "$repo/bin/rofi-themed" -show drun -terminal fake-term &
+    local rofi_pid=$!
+    for _ in $(seq 1 30); do
+        [[ -s $ROFI_TEST_ARGS ]] && break
+        sleep 0.2
+        xdotool key Return
+    done
+    wait "$rofi_pid" || true
+    if ! grep -Fxq "SyslogIdentifier=$3" "$ROFI_TEST_ARGS" ||
+        [[ $(tail -n 1 "$ROFI_TEST_ARGS") != "$4 " ]]; then
+        echo "not ok - $1" >&2
+        cat "$ROFI_TEST_ARGS" >&2
+        exit 1
+    fi
+    echo "ok - $1"
+}
+
+check "app gets its own journal label" false fakeapp \
+    "/opt/fakeapp --flag two\\ words it\\'s"
+check "terminal app gets its terminal's label" true fake-term \
+    "fake-term /opt/fakeapp --flag two\\ words it\\'s"

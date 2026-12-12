@@ -34,7 +34,16 @@ case "$font_size" in
         ;;
 esac
 
+# rofi's children inherit its journal stream, so without this every app it
+# launches logs as rofi-themed. fluxbox-shell gives each its own stream, but
+# takes a single command string, hence the re-quoting.
+# shellcheck disable=SC2016
+launch_script='exec fluxbox-shell -c "$(printf "%q " "$@")"'
+launch="bash -c '$launch_script' launch"
+
 exec rofi \
+    -run-command "$launch {cmd}" \
+    -run-shell-command "$launch {terminal} {cmd}" \
     -theme-str "$ROFI_THEME_STR" \
     -theme-str "* { font: \"$font\"; }" \
     "$@"
