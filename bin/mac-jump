@@ -178,7 +178,35 @@ hide_app() {
         sleep 0.3
         aerospace workspace "$workspace" 2>/dev/null
     fi
+    # Detached, so the hide is not delayed.
+    check_hidden "$1" "${2:-}" </dev/null >/dev/null &
     return 0
+}
+
+# AeroSpace once kept a hidden Emacs window tiled, leaving half its
+# workspace empty until Emacs was shown and hidden again (Adam,
+# 2026-12-09); the cause is unknown. Log when AeroSpace has not noticed a
+# hide after 1 s, and whether it has after 5 s. Our own query makes
+# AeroSpace refresh, so a later catch-up may be thanks to it.
+check_hidden() {
+    local asn elapsed missed
+    if [ -n "$2" ]; then asn=$(lsappinfo find "pid=$2"); else asn=$(lsappinfo find "bundleid=$1"); fi
+    for elapsed in 1 5; do
+        sleep $((elapsed == 1 ? 1 : 4))
+        # Shown again in the meantime: nothing to check.
+        lsappinfo info "$asn" | head -1 | grep -q '(hidden)' || return 0
+        missed=$(aerospace list-windows --all --format '%{window-id} %{app-bundle-id} %{app-pid} %{workspace} %{window-layout} %{window-title}' |
+            awk -v b="$1" -v p="$2" '(p == "" ? $2 == b : $3 == p) && $5 !~ /^macos_native_/')
+        if [ -z "$missed" ]; then
+            [ $elapsed = 1 ] || echo "$(date '+%F %T') mac-jump: hide-check: $1 caught up by ${elapsed}s" >&2
+            return 0
+        fi
+        {
+            echo "$(date '+%F %T') mac-jump: hide-check: $1 hidden, AeroSpace still lays out after ${elapsed}s:"
+            echo "$missed" | sed 's/^/    /'
+            echo "    focused: $(aerospace list-windows --focused --format '%{window-id} %{app-bundle-id} %{workspace} %{window-layout}' 2>&1)"
+        } >&2
+    done
 }
 
 # Show or launch an app with its windows on this workspace, for apps that
